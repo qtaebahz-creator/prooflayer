@@ -1,0 +1,6 @@
+{
+  "src/prooflayer/foundation/http_security.py": "a595c45aa691c3c7f4dc9bb244c979599f7ee79514225423f40aff9af38613d8",
+  "src/prooflayer/foundation_runtime.py": "c32d6b56c61f9f0085bfe49373b88bc15362b5a1898e61cc36d88d8541a14928",
+  "tests/test_phase18_http_security.py": "8e5a37772c716ab383d5f34062045606b7a4b0afd565ffb25aed2a418583ba6e",
+  "PHASE18_README.md": "097edad96ea455b3578a9bcf87f7b455e82e1dbd02c04b173a5c157cc8ce499a"
+}

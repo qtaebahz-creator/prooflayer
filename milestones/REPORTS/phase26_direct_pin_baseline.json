@@ -1,0 +1,31 @@
+{
+  "status": "DIRECT_PIN_BASELINE_PASS_CVE_SCAN_PENDING_NOT_PRODUCTION_READY",
+  "checks": {
+    "expected_direct_packages_pinned": true,
+    "no_mutable_git_or_http_references": true,
+    "production_compose_dockerfile_unchanged": true,
+    "candidate_image_is_review_only": true,
+    "candidate_base_digest_not_fabricated": true,
+    "candidate_pip_check": true,
+    "candidate_does_not_disable_tls_validation": true,
+    "no_automatic_pip_upgrade_or_fix": true
+  },
+  "blockers": [],
+  "direct_versions": {
+    "cryptography": "50.0.2",
+    "psycopg": "3.3.8",
+    "psycopg-binary": "3.3.8"
+  },
+  "limitations": [
+    "Exact direct pins are a candidate only: NOT a complete resolved dependency lock, no wheel hashes.",
+    "No complete verified base-image digest is available. Review-only candidate is NOT base-image locked.",
+    "Current running test Dockerfile and Compose intentionally unchanged.",
+    "No known-vulnerability verdict until an online scan completes successfully.",
+    "Docker base image OS packages and OCI images NOT scanned.",
+    "Persistent staging, secret management, external backups and billing approval still pending."
+  ],
+  "advisory_scan": {
+    "status": "NOT_RUN"
+  },
+  "production_ready": false
+}

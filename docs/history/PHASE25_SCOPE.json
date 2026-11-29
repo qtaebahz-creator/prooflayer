@@ -1,0 +1,14 @@
+{
+  "phase": 25,
+  "scope": "parsed disposable Compose safety preflight",
+  "production_ready": false,
+  "docker_runtime_tested_here": false,
+  "dependency_vulnerability_scan_performed": false,
+  "billing_migration_approved": false,
+  "staging_persistence_implemented": false,
+  "commands": [
+    "python -m unittest discover -s tests -q",
+    "python scripts/phase24_readiness_audit.py",
+    "python scripts/phase25_compose_preflight.py --docker"
+  ]
+}

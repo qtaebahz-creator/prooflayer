@@ -1,0 +1,5 @@
+{
+  "status": "PASS_STATIC_ONLY",
+  "findings": [],
+  "note": "Text-only review; Docker and PostgreSQL not executed"
+}

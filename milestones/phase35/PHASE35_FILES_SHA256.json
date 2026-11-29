@@ -1,0 +1,9 @@
+{
+  "phase": 35,
+  "files": {
+    "scripts/phase35_caddy_candidate_gate.py": "9fd85e49e289050d625f2da5d73e1418dd2c8462355ea23d1ec65312fd6abadb",
+    "tests/test_phase35_caddy_candidate_gate.py": "1ca8dfc1d82bd7b949764a653bbf68055b07c7bdd2aeeba5f94599690f52ffb6",
+    "milestones/phase35/README.md": "a416dc137979c8e7c64228101278f6cb2ff0869a31a673903df6055222f5c721",
+    "PHASE35_README.md": "a9059368c30145ef354be1523719374df385f8a2c8da288ae3f58d075b0785ed"
+  }
+}

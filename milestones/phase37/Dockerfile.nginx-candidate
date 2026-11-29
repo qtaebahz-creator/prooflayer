@@ -1,0 +1,4 @@
+# PHASE37: disposable staging verification only. Production is blocked.
+# The upstream mutable tag is intentionally NOT accepted as production provenance.
+FROM nginx:stable-alpine
+COPY milestones/phase37/nginx.conf /etc/nginx/nginx.conf

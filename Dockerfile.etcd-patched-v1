@@ -1,0 +1,27 @@
+FROM golang:1.26.11-bookworm AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates bash make && rm -rf /var/lib/apt/lists/*
+WORKDIR /src
+RUN git clone --depth 1 --branch v3.6.16 https://github.com/etcd-io/etcd.git . \
+    && test "$(git rev-parse HEAD)" = 0b065e61c679ea81f6862bb24c9815f7fc673966
+RUN set -eu; \
+    for mod in server etcdutl etcdctl; do \
+      cd "/src/$mod"; \
+      go mod edit \
+        -replace=golang.org/x/net=golang.org/x/net@v0.62.0 \
+        -replace=golang.org/x/crypto=golang.org/x/crypto@v0.58.1-0.20261009181718-2f1f834330b2; \
+    done
+RUN set -eu; \
+    for mod in server etcdutl etcdctl; do \
+      cd "/src/$mod"; \
+      go mod tidy; \
+    done
+RUN ./scripts/build.sh
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends ca-certificates tzdata && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /src/bin/etcd /usr/local/bin/etcd
+COPY --from=builder /src/bin/etcdctl /usr/local/bin/etcdctl
+COPY --from=builder /src/bin/etcdutl /usr/local/bin/etcdutl
+RUN groupadd -r etcd && useradd -r -g etcd -d /var/lib/etcd etcd && mkdir -p /var/lib/etcd && chown etcd:etcd /var/lib/etcd
+USER etcd
+WORKDIR /var/lib/etcd
+ENTRYPOINT ["/usr/local/bin/etcd"]

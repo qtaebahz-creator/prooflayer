@@ -1,0 +1,39 @@
+{
+  "specVersion": "0.2.0",
+  "contractId": "prooflayer.delegation.child-001",
+  "issuer": {
+    "type": "agent",
+    "id": "research-agent",
+    "displayName": "Repository research agent"
+  },
+  "goal": {
+    "description": "Read one issue and return a bounded repository analysis."
+  },
+  "permissions": {
+    "allowedTools": ["github.read_issue", "github.read_file"],
+    "deniedTools": [],
+    "simulateOnlyTools": []
+  },
+  "constraints": {
+    "deadline": "2027-12-30T23:59:59Z",
+    "maximumCostUsd": 1.0,
+    "maximumToolCalls": 5,
+    "maximumDelegationDepth": 0,
+    "maximumRecoveryCostUsd": 0.0,
+    "maximumRecoveryToolCalls": 0
+  },
+  "successCriteria": [
+    {
+      "id": "analysis_returned",
+      "type": "human",
+      "description": "The parent issuer accepts the child analysis.",
+      "required": true,
+      "evidenceFrom": ["human"]
+    }
+  ],
+  "approvals": [],
+  "recovery": {
+    "strategy": "none",
+    "actions": []
+  }
+}

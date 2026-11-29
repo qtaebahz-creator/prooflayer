@@ -1,0 +1,6 @@
+# Candidate EXACT direct dependency versions from previous Windows execution evidence.
+# NOT a fully resolved lockfile: transitive dependencies and wheels are NOT hash locked.
+# Only use for test container review. Review CVEs before promoting to any environment.
+cryptography==50.0.2
+psycopg==3.3.8
+psycopg-binary==3.3.8

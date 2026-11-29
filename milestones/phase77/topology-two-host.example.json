@@ -1,0 +1,10 @@
+{
+  "scope": "DOCUMENTATION_ONLY_NO_REAL_DEPLOYMENT",
+  "host_a": {"host_id": "node-a.example", "role": "etcd_member_proposed", "public_endpoint": "MUST_BE_OPERATOR_PROVIDED"},
+  "host_b": {"host_id": "node-b.example", "role": "etcd_member_proposed", "public_endpoint": "MUST_BE_OPERATOR_PROVIDED"},
+  "quorum_warning": "Two etcd members do not tolerate loss of either member. Real quorum resilience normally needs three independent voting members.",
+  "tls": "operator-provisioned mutual TLS, distinct per-host SANs and keys, verified network test required",
+  "fencing": "DISABLED",
+  "promotion": "DISABLED",
+  "production": "BLOCKED"
+}

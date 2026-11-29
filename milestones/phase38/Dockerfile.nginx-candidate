@@ -1,0 +1,7 @@
+# Phase38: require an explicit full content-addressed upstream image reference.
+# Build example: --build-arg NGINX_BASE_REF=nginx:stable-alpine@sha256:<64 hex>
+ARG NGINX_BASE_REF
+FROM ${NGINX_BASE_REF}
+ARG NGINX_BASE_REF
+LABEL org.prooflayer.phase38.base-ref="${NGINX_BASE_REF}"
+COPY milestones/phase38/nginx.conf /etc/nginx/nginx.conf

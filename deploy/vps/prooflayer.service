@@ -1,0 +1,47 @@
+[Unit]
+Description=ProofLayer pilot (contract API, MCP proxy, GitHub MCP) — loopback only
+Documentation=file:///opt/prooflayer/app/deploy/vps/README.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=prooflayer
+Group=prooflayer
+EnvironmentFile=/etc/prooflayer/prooflayer.env
+WorkingDirectory=/var/lib/prooflayer
+ExecStart=/opt/prooflayer/venv/bin/python -m prooflayer pilot-github \
+    --host 127.0.0.1 --core-port 8080 --proxy-port 8081 --github-port 8082 \
+    --database /var/lib/prooflayer/data/prooflayer.sqlite3 \
+    --backup-directory /var/lib/prooflayer/backups
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0077
+
+# Sandboxing
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/prooflayer /var/lib/prooflayer-witness
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

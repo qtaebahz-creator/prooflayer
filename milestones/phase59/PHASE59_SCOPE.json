@@ -1,0 +1,16 @@
+{
+  "phase": 59,
+  "artifact_status": "IMPLEMENTED_CANDIDATE_AWAITING_DOCKER",
+  "authoring_host_phase59_tests": {
+    "passed": 9,
+    "run": 9
+  },
+  "authoring_host_phase58_tests": {
+    "passed": 10,
+    "run": 10
+  },
+  "docker_runtime": "NOT_RUN",
+  "production": "BLOCKED",
+  "high_availability": "NOT_PROVEN",
+  "test_scope": "Real recovered HTTP adapter + PostgreSQL auth + persisted cookies/tenancy across proxy failover on one disposable Docker host"
+}

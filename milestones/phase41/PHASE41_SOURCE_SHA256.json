@@ -1,0 +1,15 @@
+{
+  "migrations/0001_foundation.sql": "58b856a6d65c89eb6581ba67740834fb2cdfbb562bb374e38f5ae7de40d9f56e",
+  "milestones/phase32/Dockerfile.backend": "202da66f4d3629f6a0c13c45e208bdbf608ae383f78ed51cf3a39abe8c4d4f88",
+  "milestones/phase32/compose.phase32.yml": "0ed5328597380057a5210f1729a9e204550345728331af9cefa0224808732c86",
+  "milestones/phase40/Dockerfile.nginx-candidate": "5ae32d6c7c361b0e64bc227f4e78fca00db8cb695427592fec307e7421eb4ee5",
+  "milestones/phase40/dr_checks.py": "a2adecc71d033f2135a3692c48fcfc01290599ab844c871cd778378246aa475b",
+  "milestones/phase40/nginx.conf": "4e527871ce8b4682e3d505d34cdebdf4de9119d9ca077c5fe38d62faffad8a3c",
+  "milestones/phase40/phase40_gate.py": "de516117ebc108764dcd1a1e0de1dbfa881d65ab64f397db47b96c70d8d378b5",
+  "milestones/phase41/phase41_gate.py": "98860ec57fc29783225920b66bd0fc4436f9887cef49cb4f7357947dc03d0ac6",
+  "milestones/phase41/release_controls.py": "06a0648a739563fd3d8c448c753baa7c73e0ff23d0a90181ff40b0d015b0c7f6",
+  "scripts/run-phase36-nginx-regression.py": "3ff9395ac807fb54824530ad98cd27a0b347649010bcb0ee1c1ffe1402ce5fd0",
+  "scripts/run-phase40-disposable.py": "88c921c55f17800e80237de339ecac5dfcda8963428291fba3dadcba0ceb3808",
+  "scripts/run-phase41-governance.py": "630b09fc0a01798d8c5559552c19d35a4d314e85f196471900380b15b5862a4b",
+  "tests/test_phase41_governance.py": "766f486c195f3fb21db4569b0018e669c67cece88b73748ab2a0ac13e3e8dde9"
+}

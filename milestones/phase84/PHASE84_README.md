@@ -1,0 +1,3 @@
+# Phase 84 evidence model
+
+Only status/member-list read-only observations using signed receipts already implemented in Phase 80. Attestation / independent-host claims are *not* inferred from filenames, IPs or distinct signers. A consistent baseline may be assembled from three operator-collected receipts with one deployment ID, cluster ID, leader ID and raft term, full three-member HTTPS URLs, and ≤60-second collection window. Actual cluster availability, long-term quorum resilience and fault tolerance are NOT demonstrated. No automatic setup, traffic shaping, node shutdown, etcd writes or PostgreSQL mutation is present.

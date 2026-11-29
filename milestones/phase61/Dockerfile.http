@@ -1,0 +1,10 @@
+# Isolated test-only endpoint; not a production ProofLayer write API.
+FROM prooflayer-phase60-http:lab-v1
+COPY milestones/phase61/http_lab.py /opt/phase61/http_lab.py
+COPY milestones/phase61/http_probe.py /opt/phase61/http_probe.py
+COPY milestones/phase61/bootstrap.py /opt/phase61/bootstrap.py
+RUN PYTHONPYCACHEPREFIX=/tmp/phase61-build-cache /opt/patroni-venv/bin/python -m py_compile /opt/phase61/http_lab.py /opt/phase61/http_probe.py /opt/phase61/bootstrap.py \
+ && /opt/patroni-venv/bin/python -c "import importlib.util;spec=importlib.util.spec_from_file_location('prooflayer_phase61_http_lab','/opt/phase61/http_lab.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);assert hasattr(m,'OutcomeHandler');p=importlib.util.spec_from_file_location('prooflayer_phase61_http_probe','/opt/phase61/http_probe.py');n=importlib.util.module_from_spec(p);p.loader.exec_module(n);assert callable(n.cookies);print('PASS PHASE61_RUNTIME_IMPORT_SMOKE')"
+USER postgres
+ENTRYPOINT ["/opt/patroni-venv/bin/python"]
+CMD ["/opt/phase61/http_lab.py"]

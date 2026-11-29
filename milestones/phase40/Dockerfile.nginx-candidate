@@ -1,0 +1,8 @@
+# Phase40: explicit immutable base digest is required for the release gate.
+# Valid default avoids Docker BuildKit's InvalidDefaultArgInFrom warning;
+# the release gate validates the digest-bearing image label and actual image.
+ARG NGINX_BASE_REF=nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+FROM ${NGINX_BASE_REF}
+ARG NGINX_BASE_REF
+LABEL org.prooflayer.phase40.base-ref="${NGINX_BASE_REF}"
+COPY milestones/phase40/nginx.conf /etc/nginx/nginx.conf

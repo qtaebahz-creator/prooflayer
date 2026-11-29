@@ -1,0 +1,75 @@
+--- a/src/prooflayer/gateway.py	2026-11-28 13:09:18.529878800 +0000
++++ b/src/prooflayer/gateway.py	2026-11-28 13:10:16.878878800 +0000
+@@ -21,7 +21,23 @@
+ from .signing import HMACSigner, Signer
+ 
+ 
+-_SECRET_FIELD_MARKERS = ("password", "privatekey", "private_key", "secret", "token")
++_SECRET_FIELD_MARKERS = (
++    "password",
++    "passwd",
++    "passphrase",
++    "privatekey",
++    "private_key",
++    "secret",
++    "token",
++    "apikey",
++    "api_key",
++    "accesskey",
++    "access_key",
++    "credential",
++    "bearer",
++    "cookie",
++    "connectionstring",
++)
+ 
+ 
+ def _assert_no_embedded_secrets(value: Any, path: str = "contract") -> None:
+@@ -92,6 +108,9 @@
+             self._restore_runtimes()
+ 
+     def register_contract(self, document: dict[str, Any]) -> dict[str, Any]:
++        # Phase 220 (F1): the API path must enforce the same no-secrets rule
++        # as the wizard preview, so credentials never reach the ledger/store.
++        _assert_no_embedded_secrets(document)
+         contract = ExecutionContract.from_dict(document)
+         with self._lock:
+             if contract.contract_id in self._contracts:
+@@ -155,6 +174,7 @@
+         delegated_by: str,
+     ) -> dict[str, Any]:
+         """Register a child contract whose authority is provably no wider than its parent."""
++        _assert_no_embedded_secrets(document)
+         with self._lock:
+             parent = self._runtime(parent_contract_id)
+             child, child_depth = self._prepare_subcontract(
+--- a/src/prooflayer/api.py	2026-11-28 13:09:18.483878800 +0000
++++ b/src/prooflayer/api.py	2026-11-28 13:10:16.878878800 +0000
+@@ -190,6 +190,17 @@
+                 )
+                 return
+             query = parse_qs(parsed.query)
++            # Phase 220 (F4): contract state, events, dry-run previews and
++            # authorization validation are not public when an admin token is set.
++            if (
++                self.server.admin_token
++                and path.startswith("/v1/")
++                and not self._admin_authorized(
++                    self.headers.get("X-ProofLayer-Admin-Token", "")
++                )
++            ):
++                self._send(HTTPStatus.UNAUTHORIZED, {"error": "admin_token_required"})
++                return
+             supplied = query.get("token", [""])[0] or self.headers.get(
+                 "X-ProofLayer-Admin-Token", ""
+             )
+@@ -778,6 +789,9 @@
+             or OPERATION_PATH.match(path)
+             or DELEGATE_PATH.match(path)
+             or RECOVERY_PATH.match(path)
++            # Phase 220 (F5): authorize consumes budget, so it is privileged.
++            or ACTION_PATH.match(path)
++            or path.startswith("/v1/")
+         )
+ 
+     def _send_error(self, exc: Exception) -> None:

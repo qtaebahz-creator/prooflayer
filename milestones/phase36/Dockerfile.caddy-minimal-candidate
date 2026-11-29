@@ -1,0 +1,21 @@
+# Phase36 EXPERIMENT ONLY. No production approval.
+# The build intentionally fails if go-jose/v3 is imported, rather than suppressing CVEs.
+FROM golang:1.26-alpine AS builder
+RUN apk add --no-cache git ca-certificates
+WORKDIR /src
+ARG CADDY_REF=v2.11.9
+ARG CADDY_COMMIT=0d98caea58f794f88e709b1bef2880996a471bca
+RUN git clone --depth 1 --branch "$CADDY_REF" https://github.com/caddyserver/caddy.git . \
+ && test "$(git rev-parse HEAD)" = "$CADDY_COMMIT"
+RUN go get golang.org/x/net@v0.62.0 && go mod tidy
+# Select explicit modules for the disposable Caddyfile, not modules/standard, which
+# includes PKI and imports go.step.sm/crypto/jose -> go-jose/v3.
+COPY milestones/phase36/caddy-minimal-main.go /src/phase36-main/main.go
+WORKDIR /src/phase36-main
+# Fail closed: a dependency on v3 means this experiment has not fixed the CVE.
+RUN if go list -deps . | grep -F 'github.com/go-jose/go-jose/v3'; then \
+      echo 'BLOCKED: go-jose/v3 still exists in linked dependency graph'; exit 42; \
+    fi
+RUN CGO_ENABLED=0 go build -trimpath -o /out/caddy .
+FROM caddy:2-alpine
+COPY --from=builder /out/caddy /usr/bin/caddy

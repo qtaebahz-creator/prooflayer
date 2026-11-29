@@ -1,0 +1,10 @@
+# Phase47 DISPOSABLE candidate only. Build references require provenance approval before production.
+FROM golang:1.26-alpine AS gosu-builder
+RUN apk add --no-cache git
+WORKDIR /src/gosu
+RUN git clone --depth 1 --branch 1.19 https://github.com/tianon/gosu.git . \
+    && go get golang.org/x/sys@v0.44.0 \
+    && CGO_ENABLED=0 go build -trimpath -o /out/gosu .
+FROM postgres:16-alpine
+COPY --from=gosu-builder /out/gosu /usr/local/bin/gosu
+RUN chmod 755 /usr/local/bin/gosu && gosu postgres id

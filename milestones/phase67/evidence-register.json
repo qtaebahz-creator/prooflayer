@@ -1,0 +1,75 @@
+{
+  "scope": "EVIDENCE_REGISTER_NOT_COLLECTED",
+  "required": [
+    {
+      "type": "failure_domain_independence",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "etcd_mtls",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "patroni_rest_tls_auth",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "network_default_deny",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "independent_fencing_confirmed",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "fence_failure_unknown_blocked",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "quorum_partition",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "concurrent_writers",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "rpo_rto",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    },
+    {
+      "type": "backup_restore",
+      "status": "MISSING",
+      "artifact_path": null,
+      "sha256": null,
+      "reviewer": null
+    }
+  ]
+}

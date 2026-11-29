@@ -1,0 +1,90 @@
+{
+  "specVersion": "0.1.0",
+  "contractId": "aec.github.fix-73",
+  "issuer": {
+    "type": "human",
+    "id": "repo-owner-001",
+    "displayName": "Repository owner"
+  },
+  "goal": {
+    "description": "Fix GitHub issue 73 and create a pull request without merging it.",
+    "input": {
+      "repository": "example/project",
+      "issueNumber": 73
+    },
+    "expectedOutput": {
+      "type": "github.pull_request"
+    }
+  },
+  "permissions": {
+    "allowedTools": [
+      "github.read_*",
+      "github.create_branch",
+      "github.write_file",
+      "ci.run_tests",
+      "github.create_pull_request"
+    ],
+    "deniedTools": [
+      "github.merge_pull_request",
+      "github.delete_repository",
+      "github.modify_protected_branch"
+    ],
+    "simulateOnlyTools": []
+  },
+  "constraints": {
+    "deadline": "2027-12-31T23:59:59Z",
+    "maximumCostUsd": 5.0,
+    "maximumToolCalls": 40,
+    "maximumDelegationDepth": 0
+  },
+  "successCriteria": [
+    {
+      "id": "ci_tests_passed",
+      "type": "deterministic",
+      "description": "The repository CI test suite passes.",
+      "check": "ci.tests_passed",
+      "required": true,
+      "evidenceFrom": ["ci"]
+    },
+    {
+      "id": "pull_request_created",
+      "type": "external_attestation",
+      "description": "GitHub confirms that a pull request was created and remains unmerged.",
+      "check": "github.pull_request.open_and_unmerged",
+      "required": true,
+      "evidenceFrom": ["github"]
+    },
+    {
+      "id": "protected_files_unchanged",
+      "type": "deterministic",
+      "description": "No protected branch settings or restricted files were changed.",
+      "check": "github.protected_resources_unchanged",
+      "required": true,
+      "evidenceFrom": ["github", "ci"]
+    }
+  ],
+  "approvals": [
+    {
+      "before": "github.create_pull_request",
+      "requiredRole": "repository_owner",
+      "mode": "once"
+    }
+  ],
+  "recovery": {
+    "strategy": "inverse",
+    "actions": [
+      "github.close_pull_request",
+      "github.delete_created_branch"
+    ]
+  },
+  "privacy": {
+    "evidenceMode": "hash",
+    "retentionDays": 90,
+    "sensitiveFields": []
+  },
+  "metadata": {
+    "example": true,
+    "domain": "software-development"
+  }
+}
+

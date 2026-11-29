@@ -1,0 +1,166 @@
+# Phase73 disposable one-host TLS/RBAC etcd lab. NO host-published ports.
+services:
+  etcd1:
+    image: prooflayer-etcd:patched-v2
+    command:
+      - --name=etcd1
+      - --data-dir=/var/lib/etcd
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://etcd1:2379
+      - --cert-file=/run/phase72/certs/server.crt
+      - --key-file=/run/phase72/certs/server.key
+      - --client-cert-auth=true
+      - --trusted-ca-file=/run/phase72/certs/ca.crt
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --initial-advertise-peer-urls=https://etcd1:2380
+      - --peer-cert-file=/run/phase72/certs/peer.crt
+      - --peer-key-file=/run/phase72/certs/peer.key
+      - --peer-client-cert-auth=true
+      - --peer-trusted-ca-file=/run/phase72/certs/ca.crt
+      - --initial-cluster=etcd1=https://etcd1:2380,etcd2=https://etcd2:2380,etcd3=https://etcd3:2380
+      - --initial-cluster-token=${P73_TOKEN}
+    volumes:
+      - etcd1-data:/var/lib/etcd
+      - ../milestones/phase74/runtime-certs:/run/phase72/certs:ro
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd2:
+    image: prooflayer-etcd:patched-v2
+    command:
+      - --name=etcd2
+      - --data-dir=/var/lib/etcd
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://etcd2:2379
+      - --cert-file=/run/phase72/certs/server.crt
+      - --key-file=/run/phase72/certs/server.key
+      - --client-cert-auth=true
+      - --trusted-ca-file=/run/phase72/certs/ca.crt
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --initial-advertise-peer-urls=https://etcd2:2380
+      - --peer-cert-file=/run/phase72/certs/peer.crt
+      - --peer-key-file=/run/phase72/certs/peer.key
+      - --peer-client-cert-auth=true
+      - --peer-trusted-ca-file=/run/phase72/certs/ca.crt
+      - --initial-cluster=etcd1=https://etcd1:2380,etcd2=https://etcd2:2380,etcd3=https://etcd3:2380
+      - --initial-cluster-token=${P73_TOKEN}
+    volumes:
+      - etcd2-data:/var/lib/etcd
+      - ../milestones/phase74/runtime-certs:/run/phase72/certs:ro
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd3:
+    image: prooflayer-etcd:patched-v2
+    command:
+      - --name=etcd3
+      - --data-dir=/var/lib/etcd
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://etcd3:2379
+      - --cert-file=/run/phase72/certs/server.crt
+      - --key-file=/run/phase72/certs/server.key
+      - --client-cert-auth=true
+      - --trusted-ca-file=/run/phase72/certs/ca.crt
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --initial-advertise-peer-urls=https://etcd3:2380
+      - --peer-cert-file=/run/phase72/certs/peer.crt
+      - --peer-key-file=/run/phase72/certs/peer.key
+      - --peer-client-cert-auth=true
+      - --peer-trusted-ca-file=/run/phase72/certs/ca.crt
+      - --initial-cluster=etcd1=https://etcd1:2380,etcd2=https://etcd2:2380,etcd3=https://etcd3:2380
+      - --initial-cluster-token=${P73_TOKEN}
+    volumes:
+      - etcd3-data:/var/lib/etcd
+      - ../milestones/phase74/runtime-certs:/run/phase72/certs:ro
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  probe:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase74-base-probe.py"]
+    volumes:
+      - ..:/work:ro
+    environment:
+      PHASE73_RUN_ID: ${P73_RUN_ID}
+      PHASE73_ACTION: ${P73_ACTION:-before}
+      PHASE73_WRITER_PASSWORD: ${P73_WRITER_PASSWORD}
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: ["/tmp"]
+  session:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "-c", "import time; time.sleep(1200)"]
+    volumes:
+      - ..:/work:ro
+    environment:
+      PHASE73_RUN_ID: ${P73_RUN_ID}
+      PHASE73_WRITER_PASSWORD: ${P73_WRITER_PASSWORD}
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: ["/tmp"]
+  p74-proxy:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase74-transport-proxy.py"]
+    volumes:
+      - ..:/work:ro
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: ["/tmp"]
+  transport-probe:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase74-container-probe.py"]
+    volumes:
+      - ..:/work:ro
+    environment:
+      PHASE73_RUN_ID: ${P73_RUN_ID}
+      PHASE73_WRITER_PASSWORD: ${P73_WRITER_PASSWORD}
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: ["/tmp"]
+
+  p75-pre:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase75-fault-proxy.py"]
+    environment: {PHASE75_MODE: pre}
+    volumes: ["..:/work:ro"]
+    networks: [lab]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+  p75-post:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase75-fault-proxy.py"]
+    environment: {PHASE75_MODE: post}
+    volumes: ["..:/work:ro"]
+    networks: [lab]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+  p75-delay:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase75-fault-proxy.py"]
+    environment: {PHASE75_MODE: delay}
+    volumes: ["..:/work:ro"]
+    networks: [lab]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+  matrix-probe:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase76-container-probe.py"]
+    volumes: ["..:/work:ro"]
+    environment:
+      PHASE73_RUN_ID: ${P73_RUN_ID}
+      PHASE73_WRITER_PASSWORD: ${P73_WRITER_PASSWORD}
+    networks: [lab]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+networks:
+  lab:
+    internal: true
+volumes:
+  etcd1-data: {}
+  etcd2-data: {}
+  etcd3-data: {}

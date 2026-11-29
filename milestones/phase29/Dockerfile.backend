@@ -1,0 +1,13 @@
+# Disposable verification ONLY; never publish without full rebuilt-image Trivy audit.
+# Uses the REAL musllinux wheelhouse copied in by the Windows user, no network in pip.
+# Image tag is not a verified immutable digest and is not production approved.
+FROM python:3.12-alpine
+COPY milestones/phase28/alpine-wheelhouse/ /opt/prooflayer-wheels/
+COPY milestones/phase28/requirements-alpine-py312.lock /opt/prooflayer-requirements.lock
+RUN python -m pip install --disable-pip-version-check --no-index --no-cache-dir \
+    --find-links=/opt/prooflayer-wheels --require-hashes \
+    -r /opt/prooflayer-requirements.lock \
+    && python -m pip check \
+    && python -c 'import cryptography, psycopg, cffi'
+USER 65532:65532
+WORKDIR /work

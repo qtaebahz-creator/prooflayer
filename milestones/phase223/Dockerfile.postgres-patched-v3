@@ -1,0 +1,16 @@
+# Phase 223 security refresh of the PostgreSQL 16 test image (same recipe as
+# milestones/phase32/Dockerfile.gosu-patched-v2, rebuilt with today's Alpine packages).
+# On 2026-11-28 the historical image carried 26 HIGH findings in krb5-libs, libxml2
+# and libxslt, all with fixes available. Historical tags (:test, :patched, :patched-v2)
+# are intentionally NOT replaced. Local testing only; production remains BLOCKED.
+FROM golang:1.26.11-alpine3.24 AS gosu-builder
+RUN apk add --no-cache git
+WORKDIR /src/gosu
+RUN git clone --depth 1 --branch 1.19 https://github.com/tianon/gosu.git . \
+    && go get golang.org/x/sys@v0.44.0 \
+    && CGO_ENABLED=0 go build -trimpath -o /out/gosu .
+FROM postgres:16-alpine
+RUN apk update && apk upgrade --no-cache \
+    && apk info -v krb5-libs libxml2 libxslt
+COPY --from=gosu-builder /out/gosu /usr/local/bin/gosu
+RUN chmod 755 /usr/local/bin/gosu && gosu postgres id

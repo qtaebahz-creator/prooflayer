@@ -1,0 +1,4 @@
+Ran 318 tests in 24.642s
+OK
+Source: local unittest discovery, 2026-11-09.
+Current CVE scan: NOT_RUN.

@@ -1,0 +1,9 @@
+# Research-only: go-jose/v3 remains HIGH; NOT production approved.
+FROM golang:1.26-alpine AS builder
+RUN apk add --no-cache git
+WORKDIR /src
+RUN git clone --depth 1 --branch v2.11.9 https://github.com/caddyserver/caddy.git .
+RUN go get golang.org/x/net@v0.62.0 && go mod tidy
+RUN CGO_ENABLED=0 go build -trimpath -o /out/caddy ./cmd/caddy
+FROM caddy:2-alpine
+COPY --from=builder /out/caddy /usr/bin/caddy

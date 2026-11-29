@@ -1,0 +1,8 @@
+{
+  "milestones/phase36-nginx/nginx.conf": "5e3a7538642646b775fe9dc10ef44a7a7ca52c147f369a28f2af54207b5ff6be",
+  "milestones/phase36-nginx/Dockerfile.nginx-candidate": "f17a6880a8953ff362a2d55d460e0969c8b4460ce1700ab89cca9413a6335073",
+  "scripts/run-phase36-nginx-regression.py": "3ff9395ac807fb54824530ad98cd27a0b347649010bcb0ee1c1ffe1402ce5fd0",
+  "scripts/run-phase36-nginx-candidate.py": "f2fca9061ea5130e3d948615f6c16954e7f5c6ec63d43c0de8a4a695be645bcb",
+  "tests/test_phase36_nginx_candidate.py": "eae3f0cf364af03fa189411cf0b7421ea73fce2b2e256501af416f82a5fc42b6",
+  "PHASE36_NGINX_EXPERIMENT.md": "e46e3ef0c49a1ff6e42a186c820c1090d46431475c9b1238a55af659d9bf3705"
+}

@@ -1,0 +1,9 @@
+{
+  "milestones/phase36/Dockerfile.caddy-minimal-candidate": "6a851a5e95021f70a82d76483e5368989ffa8d845277a19140b23c5f9a73a3a1",
+  "milestones/phase36/caddy-minimal-main.go": "b63e731e81ed8ac9dad9452e27eee4fbf7ec50d1f0f2b42bb92e6f768e1b2ce4",
+  "scripts/run-phase36-candidate.py": "91dbce3f589fcc010d626e15f41f823d8abe809135ef265b7ceda9b955b53999",
+  "scripts/run-phase32-staging-rehearsal.py": "d5b7c81a332e5253883947a2bc1c00ebc40c80c9baf1749c763b22d8458a358f",
+  "tests/test_phase36_candidate.py": "926fd48a35f76eba698468b3d3ea974611e3db82a4c843f710a11177734801af",
+  "PHASE36_README.md": "78d51d59398e002ed61f2da7e54b054f1d7c38530f007b4721b0995f5eea87b7",
+  "milestones/phase36/README.md": "5acc8a3dd0b5c1268b837568dac2dc4cc189e189ca5c8f3d599253e828578267"
+}

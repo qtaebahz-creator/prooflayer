@@ -1,0 +1,4 @@
+# RESEARCH ONLY: scan live image and run disposable regression before considering staging.
+# Keep the original Caddy image and rollback available.
+FROM nginx:stable-alpine
+COPY milestones/phase36-nginx/nginx.conf /etc/nginx/nginx.conf

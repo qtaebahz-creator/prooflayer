@@ -1,0 +1,25 @@
+# Phase 15: entirely NEW, disposable PostgreSQL. Do not attach original ProofLayer data.
+# This file intentionally does not include the ProofLayer application or run migrations.
+name: prooflayer-disposable-phase15
+services:
+  postgres-staging:
+    image: postgres:16
+    restart: 'no'
+    environment:
+      POSTGRES_DB: prooflayer_disposable_phase15
+      POSTGRES_USER: prooflayer_staging_admin
+      POSTGRES_PASSWORD: ${PROOFLAYER_STAGING_ADMIN_PASSWORD:?Set a unique disposable-only password}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - '127.0.0.1:55433:5432'
+    volumes:
+      - phase15_disposable_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U prooflayer_staging_admin -d prooflayer_disposable_phase15']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  phase15_disposable_pgdata:

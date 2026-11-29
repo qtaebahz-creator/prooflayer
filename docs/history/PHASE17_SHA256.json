@@ -1,0 +1,9 @@
+{
+  "scripts/run-phase17-postgres.py": "b6231e98ff15bfc3c6085fb823a88ce72e6fd4989388987d4a398c40fd29af10",
+  "scripts/run_phase16_shim.py": "aecd90ed4d898aac6d502d83b056b196dfb4b6e5f1583d8d6df0820afcf7d0e3",
+  "scripts/phase17_billing_cases.py": "9dc0c6c720eebf6742b499ab5cb6dcbd5deccf2271aaeefec1107adbff0290e1",
+  "tests/test_phase17_disposable_guard.py": "f349d7dc643ca22f4be7a7a814ef7d2d610cc879fb61cd7a6552676a2bc11a12",
+  "PHASE17_README.md": "48ab160c91cb8c87d044d98630d9ce7a171cfb7eb69b6512200beaa7102197bb",
+  "drafts/REVIEW_ONLY_0003_billing_lifecycle.sql": "74f37e24576d90861e9a5343018782cdc5adc78c1df726f3264b5ec732efcfc1",
+  "migrations/0001_foundation.sql": "58b856a6d65c89eb6581ba67740834fb2cdfbb562bb374e38f5ae7de40d9f56e"
+}

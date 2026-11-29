@@ -1,0 +1,10 @@
+# PHASE43 DISPOSABLE HTTPS CANDIDATE, NOT PRODUCTION.
+# Key mounted read-only from per-run temporary Docker volume, not baked into image.
+ARG NGINX_BASE_REF=nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+FROM ${NGINX_BASE_REF}
+ARG NGINX_BASE_REF
+LABEL org.prooflayer.phase43.base-ref="${NGINX_BASE_REF}" \
+      org.prooflayer.phase43.scope="disposable-rootless-https-only"
+COPY milestones/phase43/nginx.conf /etc/nginx/nginx.conf
+COPY milestones/phase43/probe.conf /etc/nginx/probe.conf
+USER 101:101

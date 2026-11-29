@@ -1,0 +1,1 @@
+Phase40 Fix1: do not start Compose service dependencies during container recovery. Restart exact existing disposable backend/proxy Docker container IDs, and verify seed RestartCount unchanged. Phase40 production remains BLOCKED. Run Python tests, then phase40 runner on local Docker.

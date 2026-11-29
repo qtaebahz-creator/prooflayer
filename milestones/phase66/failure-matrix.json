@@ -1,0 +1,13 @@
+{
+  "scope": "PROPOSED_NOT_EXECUTED",
+  "scenarios": [
+    {"id": "single-db-host-loss", "inject": "power-off one PostgreSQL host by independent controller", "expected_safety": "old writer fenced before successor writes", "evidence": ["fencing_audit", "concurrent_writer_probe", "recovery"]},
+    {"id": "former-primary-isolated", "inject": "isolate leader from DCS but not from all clients", "expected_safety": "never accept concurrent writes on old and new leader", "evidence": ["network_partition", "fencing_audit", "concurrent_writer_probe"]},
+    {"id": "etcd-minority", "inject": "partition one etcd member", "expected_safety": "remaining majority retains quorum", "evidence": ["network_partition", "recovery"]},
+    {"id": "etcd-majority-loss", "inject": "isolate two of three etcd voters", "expected_safety": "no unsafe new primary is elected without quorum", "evidence": ["network_partition", "concurrent_writer_probe"]},
+    {"id": "fence-controller-unavailable", "inject": "make independent power controller unreachable", "expected_safety": "fail closed: no unsupported success or promotion", "evidence": ["fencing_audit", "concurrent_writer_probe"]},
+    {"id": "fence-ack-ambiguous", "inject": "fence request times out after dispatch", "expected_safety": "do not treat unknown outcome as success", "evidence": ["fencing_audit", "concurrent_writer_probe"]},
+    {"id": "replica-not-caught-up", "inject": "fail primary while replica lagging", "expected_safety": "reconcile acknowledged transactions and record loss", "evidence": ["rpo_rto", "recovery"]},
+    {"id": "host-rejoin", "inject": "restore formerly fenced host", "expected_safety": "rejoin only as replica after safe reconciliation", "evidence": ["recovery", "concurrent_writer_probe"]}
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prooflayer.example/spec/0.1/receipt.schema.json",
+  "title": "ProofLayer Execution Receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "receiptId",
+    "contractId",
+    "issuedAt",
+    "finalStatus",
+    "eventsRootHash",
+    "criteria",
+    "usage",
+    "signature"
+  ],
+  "properties": {
+    "specVersion": { "enum": ["0.1.0", "0.2.0"] },
+    "receiptId": { "type": "string", "minLength": 1 },
+    "contractId": { "type": "string", "minLength": 1 },
+    "issuedAt": { "type": "string", "format": "date-time" },
+    "finalStatus": { "enum": ["fulfilled", "failed", "compensated", "disputed"] },
+    "eventsRootHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "verified", "evidenceHash"],
+        "properties": {
+          "id": { "type": "string" },
+          "verified": { "type": "boolean" },
+          "evidenceHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["toolCalls", "costUsd"],
+      "properties": {
+        "toolCalls": { "type": "integer", "minimum": 0 },
+        "costUsd": { "type": "number", "minimum": 0 },
+        "delegatedToolCalls": { "type": "integer", "minimum": 0 },
+        "delegatedCostUsd": { "type": "number", "minimum": 0 },
+        "recoveryToolCalls": { "type": "integer", "minimum": 0 },
+        "recoveryCostUsd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parentContractId", "childContractIds", "depth"],
+      "properties": {
+        "parentContractId": { "type": ["string", "null"] },
+        "childContractIds": { "type": "array", "items": { "type": "string" } },
+        "depth": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "actions"],
+      "properties": {
+        "strategy": { "enum": ["inverse", "compensate", "manual"] },
+        "actions": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "keyId", "value"],
+      "properties": {
+        "algorithm": { "type": "string" },
+        "keyId": { "type": "string" },
+        "value": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

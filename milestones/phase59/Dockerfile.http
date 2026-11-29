@@ -1,0 +1,11 @@
+# Disposable Phase59 HTTPS backend derived from the already scanned Phase58 runtime.
+FROM prooflayer-phase58-client:lab-v1
+COPY milestones/phase59/http_lab.py /opt/phase59/http_lab.py
+COPY milestones/phase59/http_probe.py /opt/phase59/http_probe.py
+COPY milestones/phase59/bootstrap.py /opt/phase59/bootstrap.py
+RUN export PYTHONPYCACHEPREFIX=/tmp/phase59-build-pycache \
+ && /opt/patroni-venv/bin/python -m py_compile /opt/phase59/http_lab.py /opt/phase59/http_probe.py /opt/phase59/bootstrap.py \
+ && /opt/patroni-venv/bin/python -c "from prooflayer.foundation.postgres_auth import PostgresAuthService; from prooflayer.foundation_runtime import FoundationHTTPServer; print('PASS PHASE59_HTTP_RUNTIME_IMPORT_SMOKE')"
+USER postgres
+ENTRYPOINT ["/opt/patroni-venv/bin/python"]
+CMD ["/opt/phase59/http_lab.py"]

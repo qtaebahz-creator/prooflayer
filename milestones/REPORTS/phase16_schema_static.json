@@ -1,0 +1,15 @@
+{
+  "checks": 20,
+  "findings": [],
+  "limitations": [
+    "Regex-based static guard, not a PostgreSQL SQL parser",
+    "No migration applied, RLS exercised, live concurrency checked, or restore performed",
+    "Reconstructed draft is NOT the original historical billing migration"
+  ],
+  "phase": 14,
+  "sha256": {
+    "drafts/REVIEW_ONLY_0003_billing_lifecycle.sql": "74f37e24576d90861e9a5343018782cdc5adc78c1df726f3264b5ec732efcfc1",
+    "migrations/0001_foundation.sql": "58b856a6d65c89eb6581ba67740834fb2cdfbb562bb374e38f5ae7de40d9f56e"
+  },
+  "status": "PASS_STATIC_ONLY"
+}

@@ -1,0 +1,17 @@
+{
+  "migrations/0001_foundation.sql": "58b856a6d65c89eb6581ba67740834fb2cdfbb562bb374e38f5ae7de40d9f56e",
+  "milestones/phase32/Dockerfile.backend": "202da66f4d3629f6a0c13c45e208bdbf608ae383f78ed51cf3a39abe8c4d4f88",
+  "milestones/phase32/compose.phase32.yml": "0ed5328597380057a5210f1729a9e204550345728331af9cefa0224808732c86",
+  "milestones/phase43/Dockerfile.nginx-rootless-https": "6b68f63f0a51ed9a77df40363abc1fa4ba54eb96600af1f3a7c4c1c9327438b7",
+  "milestones/phase43/nginx.conf": "4e527871ce8b4682e3d505d34cdebdf4de9119d9ca077c5fe38d62faffad8a3c",
+  "milestones/phase43/phase43_gate.py": "11605575ba2436d8b2b03ba4432d021a3f4ed4100f032aa0e8a59081da01fb53",
+  "milestones/phase43/security.py": "a73736d81510c93b44684865b05d03b335cd6e8e4a80e20d7c61d8b0858ab91c",
+  "milestones/phase44/lifecycle.py": "c306087ac51ced52a9c4ed12b42dd8d9e25b939ab1ff2f12c80859f11c2e12f1",
+  "milestones/phase44/phase44_gate.py": "0892852ed2639290824918eba12d246a6dda76547652fe31ae50fc53711196cf",
+  "milestones/phase45/phase45_gate.py": "f406f6714e91b8963036ace0af13d096698656e413d2ca3af1e6d6c89aa857f9",
+  "milestones/phase45/release.py": "5c8036907b055838675efcee399d9ee18a7a8ca5d4f77dcbd074c944bb6568d3",
+  "scripts/run-phase43-rootless-regression.py": "ef677440aadb83291eceb04f5d07fd87c817dee92eedce2e41aaa0156e0c2aa1",
+  "scripts/run-phase44-disposable.py": "b27ef3212c2bdb7929e366d90c07b7a5c24d671621443d3a91e8d51e587375eb",
+  "scripts/run-phase44-rootless-regression.py": "35942766e9d7b780bc37f5b6b57bd737b48eb75c8a4864c4ba665a350e71c96a",
+  "scripts/run-phase45-release.py": "90fbe42b3a39530dc16d58f2685c0a098f245132e666611a4751cc7be0cb6909"
+}

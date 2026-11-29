@@ -1,0 +1,11 @@
+{
+  "phase": 52,
+  "scope": "local_disposable_manual_failover",
+  "production_ready": false,
+  "files": {
+    "milestones/phase52/ha.py": "83addc7c4fbc0b0cd5972b9b17bc829053fb506f4705bf04981ada5dbb217e33",
+    "milestones/phase52/README.md": "c96219d341448a509aeff4eb27262f0f289463792d751eef18f39afe944adb0c",
+    "scripts/run-phase52-ha.py": "3a9e2ca123603c30750610a21a379dd1e8d2e021f9d35a8becee89c33fe3b046",
+    "tests/test_phase52_ha.py": "21e04cb4de854356cff9d15e7705e69d3fb2defc60305f02fd2b56830a34fe17"
+  }
+}

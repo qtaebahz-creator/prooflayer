@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Phase72 offline check or destructive-to-THIS-LAB secure etcd rehearsal.
+
+WARNING: This is one Docker host, disposable lab keys, not production.
+"""
+from __future__ import annotations
+import argparse
+import datetime as dt
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+COMPOSE=ROOT/'milestones/phase72'/'compose.yml'
+REPORT=ROOT/'milestones/phase72'/'local-reports'/'phase72-decision.json'
+
+def load(name,path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+security=load('phase72_security',ROOT/'milestones/phase72'/'security.py')
+certificates=load('phase72_certificates',ROOT/'milestones/phase72'/'certificates.py')
+
+def run(cmd,*,env=None,timeout=180):
+    p=subprocess.run(cmd,env=env,encoding='utf-8',errors='replace',capture_output=True,text=True,timeout=timeout)
+    if p.returncode!=0:
+        # avoid printing any command containing the generated passwords
+        raise RuntimeError('command_failed:'+str(cmd[:5])+': '+(p.stderr or p.stdout)[-2500:])
+    return p.stdout
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action',choices=['validate','rehearse'])
+    for x in ('ack-disposable','ack-security-scan','ack-stop-lab-etcd-majority','ack-delete-lab-volumes'):
+        parser.add_argument('--'+x,action='store_true')
+    args=parser.parse_args(argv)
+    report=security.decision();report.update({'utc':dt.datetime.now(dt.timezone.utc).isoformat(),
+       'status':'BLOCKED','errors':[], 'stages':[]})
+    labdir=ROOT/'milestones/phase72'/'runtime-certs'
+    project='prooflayer-p72-'+uuid.uuid4().hex[:12]
+    env=os.environ.copy();env.update({'P72_TOKEN':project,'P72_RUN_ID':uuid.uuid4().hex[:16]})
+    base=['docker','compose','-p',project,'-f',str(COMPOSE)]
+    started=False
+    try:
+        security.check_compose_policy(COMPOSE.read_text(encoding='utf8'))
+        report['offline_policy']='PASS'
+        if args.action=='validate':
+            report['status']='OFFLINE_PASS_RUNTIME_NOT_EXECUTED'
+        else:
+            if not all((args.ack_disposable,args.ack_security_scan,args.ack_stop_lab_etcd_majority,args.ack_delete_lab_volumes)):
+                raise RuntimeError('all_disposable_lab_acknowledgements_required')
+            if labdir.exists():raise RuntimeError('existing_runtime_cert_dir_refusing_to_overwrite')
+            run(['docker','info','--format','{{.ServerVersion}}'],timeout=30)
+            for image in ('prooflayer-etcd:patched-v2','prooflayer-phase58-client:lab-v1'):
+                run(['docker','image','inspect',image,'--format','{{.Id}}'],timeout=30)
+                run(['trivy','image','--scanners','vuln','--severity','HIGH,CRITICAL,UNKNOWN','--exit-code','1',image],timeout=180)
+            report['security_scan']='PASS'
+            generated=certificates.generate(labdir)
+            # Lab-only: keys must be readable by container's non-root postgres user.
+            # The volume stays private to this disposable Docker network and is deleted.
+            for p in labdir.iterdir():p.chmod(0o644)
+            security.verify_certificate_bundle((labdir/'ca.crt').read_bytes(),
+                (labdir/'server.crt').read_bytes(),(labdir/'probe.crt').read_bytes(),
+                (labdir/'probe.key').read_bytes())
+            env['P72_WRITER_PASSWORD']=generated['writer_password']
+            started=True
+            run(base+['up','-d','etcd1','etcd2','etcd3'],env=env,timeout=200)
+            # Bootstrap using etcdctl in one container, with cert auth first;
+            # auth is enabled only after roles and users are created.
+            etcdctl=['docker','compose','-p',project,'-f',str(COMPOSE),'exec','-T',
+              'etcd1','etcdctl','--endpoints=https://etcd1:2379',
+              '--cacert=/run/phase72/certs/ca.crt',
+              '--cert=/run/phase72/certs/probe.crt',
+              '--key=/run/phase72/certs/probe.key']
+            for attempt in range(35):
+                try:run(etcdctl+['endpoint','health'],env=env,timeout=10);break
+                except Exception:time.sleep(1)
+            else:raise RuntimeError('secure_etcd_not_healthy')
+            # Credentials are passed to etcdctl via environment interpolation inside
+            # the process; test secrets are never written to the JSON report.
+            root_pass=generated['root_password'];writer_pass=generated['writer_password']
+            run(etcdctl+['user','add','root:'+root_pass],env=env)
+            run(etcdctl+['role','add','phase72-writer'],env=env)
+            run(etcdctl+['role','grant-permission','--prefix','phase72-writer','readwrite',
+                        '/prooflayer/phase71/disposable/v1/'],env=env)
+            run(etcdctl+['user','add','phase72-writer:'+writer_pass],env=env)
+            run(etcdctl+['user','grant-role','phase72-writer','phase72-writer'],env=env)
+            run(etcdctl+['auth','enable'],env=env)
+            report['mtls_and_rbac_bootstrap']='PASS'
+            def probe(action):
+                sub=env.copy();sub['P72_ACTION']=action
+                out=run(base+['run','--rm','-T','-e','PHASE72_ACTION='+action,'probe'],env=sub,timeout=150)
+                outputs=[r.split('=',1)[1] for r in out.splitlines() if r.startswith('PHASE72_PROBE_RESULT=')]
+                if not outputs:raise RuntimeError('missing_probe_result:'+out[-2000:])
+                data=json.loads(outputs[-1]);assert data['status']=='PASS' and data['action']==action
+                report['stages'].append(action);report[action]=data
+                print('PASS PHASE72_'+action.upper()+'_SECURITY_LAB')
+            probe('before')
+            run(base+['stop','-t','5','etcd2','etcd3'],env=env,timeout=90)
+            probe('during')
+            run(base+['start','etcd2','etcd3'],env=env,timeout=100)
+            probe('after')
+            report.update({'status':'PASS','secure_docker_lab':'PASS','real_secure_etcd_executed':True,
+                           'response_loss_after_real_commit_injected':True})
+    except Exception as exc:
+        # potentially secrets in etcdctl command args; sanitize before reporting
+        err=type(exc).__name__+': '+str(exc)
+        if args.action=='rehearse' and 'generated' in locals():
+            for v in (generated.get('root_password',''),generated.get('writer_password','')):
+                if v:err=err.replace(v,'[REDACTED]')
+        report['errors'].append(err)
+        report['status']='BLOCKED'
+        print('PHASE72_SECURITY_LAB: BLOCKED')
+        print('ERROR: '+err[-2200:])
+    finally:
+        if started:
+            try:run(base+['down','--volumes','--remove-orphans'],env=env,timeout=150)
+            except Exception as exc:
+                report['errors'].append('cleanup_failed:'+type(exc).__name__)
+                report['status']='BLOCKED'
+        if labdir.exists():shutil.rmtree(labdir,ignore_errors=True)
+        REPORT.parent.mkdir(parents=True,exist_ok=True)
+        REPORT.write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
+        print('PHASE72_SECURITY_LAB: '+report['status'])
+        print('PHASE72_HA: NOT_PROVEN')
+        print('PRODUCTION: BLOCKED')
+        print('REPORT: '+str(REPORT))
+    return 0 if report['status'] in ('PASS','OFFLINE_PASS_RUNTIME_NOT_EXECUTED') and not report['errors'] else 1
+
+if __name__=='__main__':sys.exit(main())

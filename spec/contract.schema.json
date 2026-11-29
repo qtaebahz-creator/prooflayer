@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://prooflayer.example/spec/0.1/contract.schema.json",
+  "title": "ProofLayer Agent Execution Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "specVersion",
+    "contractId",
+    "issuer",
+    "goal",
+    "permissions",
+    "constraints",
+    "successCriteria",
+    "recovery"
+  ],
+  "properties": {
+    "specVersion": {
+      "enum": ["0.1.0", "0.2.0"]
+    },
+    "contractId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "issuer": {
+      "$ref": "#/$defs/principal"
+    },
+    "assignedAgent": {
+      "$ref": "#/$defs/principal"
+    },
+    "delegation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parentContractId", "delegatedBy"],
+      "properties": {
+        "parentContractId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "delegatedBy": { "type": "string", "minLength": 1, "maxLength": 256 }
+      }
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "input": { "type": "object" },
+        "expectedOutput": { "type": "object" }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowedTools", "deniedTools"],
+      "properties": {
+        "allowedTools": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/toolPattern" }
+        },
+        "deniedTools": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/toolPattern" }
+        },
+        "simulateOnlyTools": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/toolPattern" },
+          "default": []
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["maximumCostUsd", "maximumToolCalls"],
+      "properties": {
+        "deadline": { "type": "string", "format": "date-time" },
+        "maximumCostUsd": { "type": "number", "minimum": 0 },
+        "maximumToolCalls": { "type": "integer", "minimum": 1 },
+        "maximumDelegationDepth": { "type": "integer", "minimum": 0, "default": 0 },
+        "maximumRecoveryCostUsd": { "type": "number", "minimum": 0, "default": 0 },
+        "maximumRecoveryToolCalls": { "type": "integer", "minimum": 0, "default": 0 }
+      }
+    },
+    "successCriteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "description", "required"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,128}$" },
+          "type": {
+            "enum": ["deterministic", "external_attestation", "human", "semantic"]
+          },
+          "description": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "check": { "type": "string", "maxLength": 512 },
+          "required": { "type": "boolean" },
+          "evidenceFrom": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["before", "requiredRole"],
+        "properties": {
+          "before": { "$ref": "#/$defs/toolPattern" },
+          "requiredRole": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "mode": { "enum": ["once", "every_time"], "default": "once" }
+        }
+      },
+      "default": []
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "actions"],
+      "properties": {
+        "strategy": { "enum": ["none", "inverse", "compensate", "manual"] },
+        "actions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "type": "string", "minLength": 1, "maxLength": 256 },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "tool", "class", "requiredRole"],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+                  "tool": { "$ref": "#/$defs/toolPattern" },
+                  "class": { "enum": ["inverse", "compensating", "manual"] },
+                  "requiredRole": { "type": "string", "minLength": 1, "maxLength": 128 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "evidenceMode": { "enum": ["hash", "reference", "inline"], "default": "hash" },
+        "retentionDays": { "type": "integer", "minimum": 0 },
+        "sensitiveFields": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "metadata": { "type": "object" }
+  },
+  "$defs": {
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "enum": ["human", "agent", "service", "organization"] },
+        "id": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "displayName": { "type": "string", "maxLength": 256 }
+      }
+    },
+    "toolPattern": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.*:-]{1,256}$"
+    }
+  }
+}

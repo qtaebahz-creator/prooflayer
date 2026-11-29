@@ -1,0 +1,10 @@
+# Isolated Phase60 test endpoint: NOT part of production application routing.
+FROM prooflayer-phase59-http:lab-v1
+COPY milestones/phase60/http_lab.py /opt/phase60/http_lab.py
+COPY milestones/phase60/http_probe.py /opt/phase60/http_probe.py
+COPY milestones/phase60/bootstrap.py /opt/phase60/bootstrap.py
+RUN PYTHONPYCACHEPREFIX=/tmp/phase60-build-pycache /opt/patroni-venv/bin/python -m py_compile /opt/phase60/http_lab.py /opt/phase60/http_probe.py /opt/phase60/bootstrap.py \
+ && /opt/patroni-venv/bin/python -c "import sys,importlib.util;sys.path.insert(0,'/opt/phase59');spec=importlib.util.spec_from_file_location('phase60_http','/opt/phase60/http_lab.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);assert hasattr(mod,'LabWriteHandler');print('PASS PHASE60_RUNTIME_IMPORT_SMOKE')"
+USER postgres
+ENTRYPOINT ["/opt/patroni-venv/bin/python"]
+CMD ["/opt/phase60/http_lab.py"]

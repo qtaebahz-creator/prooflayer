@@ -1,0 +1,36 @@
+{
+  "deployment_status": "PROPOSED_NOT_DEPLOYED",
+  "description": "Design reference only. No machine addresses or live secrets; NOT an installed cluster.",
+  "hosts": [
+    {"id": "host-a", "failure_domain": "zone-a"},
+    {"id": "host-b", "failure_domain": "zone-b"},
+    {"id": "host-c", "failure_domain": "zone-c"}
+  ],
+  "etcd_members": [
+    {"name": "etcd-a", "host": "host-a"},
+    {"name": "etcd-b", "host": "host-b"},
+    {"name": "etcd-c", "host": "host-c"}
+  ],
+  "postgres_nodes": [
+    {"name": "pg-a", "host": "host-a", "data_volume": "host_local_dedicated"},
+    {"name": "pg-b", "host": "host-b", "data_volume": "host_local_dedicated"}
+  ],
+  "security": {
+    "etcd_peer_mtls": true,
+    "etcd_client_mtls": true,
+    "patroni_rest_tls": true,
+    "patroni_rest_auth": true,
+    "least_privilege_network_acls": true,
+    "certificate_rotation_plan": true
+  },
+  "fencing": {
+    "authority": "independent_from_database_host",
+    "mechanism": "cloud_instance_fence",
+    "verified_off_before_new_writer": true,
+    "fail_closed_on_unknown": true,
+    "privileged_actor_separated": true
+  },
+  "evidence_required": [
+    "host_inventory", "fencing_audit", "concurrent_writer_probe", "network_partition", "recovery", "rpo_rto"
+  ]
+}

@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.coverage
+
+
+# Phase 27 generated wheelhouse (not checked in as source)
+/milestones/phase27/artifacts/
+
+# Phase33 local security evidence (generated on the operator host)
+/milestones/phase33/local-reports/
+/milestones/phase223/local-reports/
+/dist/
+
+# Per-run gate and test output (any milestone)
+local-reports/

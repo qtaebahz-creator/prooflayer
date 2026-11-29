@@ -1,0 +1,46 @@
+{
+  "specVersion": "0.2.0",
+  "contractId": "prooflayer.delegation.parent-001",
+  "issuer": {
+    "type": "human",
+    "id": "repository-owner",
+    "displayName": "Repository owner"
+  },
+  "goal": {
+    "description": "Coordinate a bounded repository investigation through one subcontract."
+  },
+  "permissions": {
+    "allowedTools": ["github.read_*", "github.create_branch"],
+    "deniedTools": ["github.delete_*", "github.merge_pull_request"],
+    "simulateOnlyTools": []
+  },
+  "constraints": {
+    "deadline": "2027-12-31T23:59:59Z",
+    "maximumCostUsd": 5.0,
+    "maximumToolCalls": 20,
+    "maximumDelegationDepth": 1,
+    "maximumRecoveryCostUsd": 0.0,
+    "maximumRecoveryToolCalls": 1
+  },
+  "successCriteria": [
+    {
+      "id": "investigation_complete",
+      "type": "human",
+      "description": "The repository owner accepts the investigation result.",
+      "required": true,
+      "evidenceFrom": ["human"]
+    }
+  ],
+  "approvals": [],
+  "recovery": {
+    "strategy": "inverse",
+    "actions": [
+      {
+        "id": "delete_created_branch",
+        "tool": "github.delete_created_branch",
+        "class": "inverse",
+        "requiredRole": "contract_issuer"
+      }
+    ]
+  }
+}

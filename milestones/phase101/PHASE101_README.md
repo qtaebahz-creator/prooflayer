@@ -1,0 +1,3 @@
+# Phase101 Architecture
+
+`milestones/phase101/recovery.py` verifies a Phase100 nonce-containing request using an externally pre-pinned SHA256, verifies Phase96 media with the Phase97 portable checker, copies the two source files into a new isolated recovery workspace, calls the Phase92 isolated restore and live verification against the retained sample-key SHA256, and measures invocation elapsed time using a monotonic timer. Evidence is self-sealed with canonical SHA256 and reverified offline; not an independent witness signature. No PostgreSQL restore is performed. No production RTO/RPO or multi-host HA are proven. One disposable single-member etcd isolated Docker network is created by Phase92. No source modification, automatic cleanup, uploads or deletion.

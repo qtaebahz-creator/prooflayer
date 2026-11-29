@@ -1,0 +1,12 @@
+# Phase54 Fix1 security refresh. Local testing only; see README for immutable pin caveat.
+FROM golang:1.26.11-alpine3.24 AS gosu-builder
+RUN apk add --no-cache git
+WORKDIR /src/gosu
+RUN git clone --depth 1 --branch 1.19 https://github.com/tianon/gosu.git . \
+    && go get golang.org/x/sys@v0.44.0 \
+    && CGO_ENABLED=0 go build -trimpath -o /out/gosu .
+FROM postgres:16-alpine
+RUN apk update && apk upgrade --no-cache \
+    && apk info -v krb5-libs libxslt
+COPY --from=gosu-builder /out/gosu /usr/local/bin/gosu
+RUN chmod 755 /usr/local/bin/gosu && gosu postgres id

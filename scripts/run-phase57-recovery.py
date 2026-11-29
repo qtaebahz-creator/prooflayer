@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Phase57 opt-in isolated etcd3 + Patroni/PostgreSQL automatic failover laboratory.
+
+Starts only a uniquely named Compose project. Never points to real PGDATA. Explicit
+operator acknowledgements and fail-closed Trivy scans required. NO production HA.
+"""
+from __future__ import annotations
+import argparse, datetime as dt, json, os, re, secrets, subprocess, sys, time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from milestones.phase56.lab import ETCD_IMAGE,ETCD_EXPECTED_IMAGE_ID,PG_IMAGE,validate_acks,project_name,validate_roles,ensure_tenant_rows
+from milestones.phase47.sbom import validate_vulnerabilities
+REPORT=ROOT/'milestones/phase57/local-reports/phase57-decision.json'
+COMPOSE=ROOT/'milestones/phase57/compose.yml'
+
+
+def run(cmd,*,env=None,timeout=90,check=True):
+    try:
+        p=subprocess.run(cmd,capture_output=True,text=True,timeout=timeout,env=env)
+    except subprocess.TimeoutExpired as ex:
+        raise RuntimeError('command timeout: '+str(cmd[:6])) from ex
+    # stdout is the machine-readable channel; stderr may contain Trivy/Compose
+    # warnings and must never be appended to JSON or SQL results.
+    stdout=p.stdout.strip()
+    if check and p.returncode:
+        diagnostics=(p.stderr.strip() or stdout)[-1000:]
+        raise RuntimeError('command failed '+str(p.returncode)+': '+str(cmd[:6])+' '+diagnostics)
+    return p.returncode==0,stdout
+
+
+def scan(image):
+    _,text=run(['trivy','image','--scanners','vuln','--format','json',image],timeout=210)
+    validate_vulnerabilities(json.loads(text))
+    return run(['docker','image','inspect',image,'--format','{{.Id}}'])[1]
+
+
+def main(argv=None):
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('action',choices=['rehearse'])
+    ap.add_argument('--ack-disposable',action='store_true')
+    ap.add_argument('--ack-security-scan',action='store_true')
+    ap.add_argument('--ack-kill-lab-primary',action='store_true')
+    ap.add_argument('--ack-delete-lab-volumes',action='store_true')
+    ap.add_argument('--scan-images',action='store_true')
+    args=ap.parse_args(argv)
+    result={'phase':57,'utc':dt.datetime.now(dt.timezone.utc).isoformat(),
+       'patroni':'NOT_RUN','replication':'NOT_RUN','automatic_failover':'NOT_RUN',
+       'forced_rls':'NOT_RUN','etcd_quorum':'NOT_RUN','rejoin':'NOT_RUN',
+       'independent_hosts':False,'external_fencing':False,'client_reconnection':'NOT_RUN',
+       'rpo_seconds':None,'rto_seconds':None,'client_rto_seconds':None,'ha':'NOT_PROVEN',
+       'production':'BLOCKED','production_ready':False,'errors':[],
+       'scope':'disposable-single-docker-host-3-etcd-2-patroni-postgres-1-proxy-no-published-ports',
+       'limitations':['Only one Docker host; not multi-host/high availability proof',
+         'etcd traffic uses HTTP and Patroni REST is private lab HTTP, no mTLS/RBAC',
+         'Primary is SIGKILL-fenced in experiment, not independent STONITH',
+         'PostgreSQL asynchronous replication; marker preverified on replica only; zero-data-loss not proven',
+         'Only fresh client reconnection via in-lab proxy; existing sessions do not survive failover; no real application exercised']}
+    REPORT.parent.mkdir(parents=True,exist_ok=True)
+    started=False; env=None; project=None
+    try:
+        validate_acks(args.ack_disposable,args.ack_security_scan,args.ack_kill_lab_primary,args.ack_delete_lab_volumes)
+        if not args.scan_images:raise ValueError('--scan-images is mandatory')
+        for im in (ETCD_IMAGE,PG_IMAGE,'prooflayer-phase57-proxy:patched-v3'):
+            image_id=scan(im)
+            if im==ETCD_IMAGE and image_id!=ETCD_EXPECTED_IMAGE_ID:
+                raise RuntimeError('etcd image identity differs from Phase55 operator-verified image')
+            result[('etcd' if im==ETCD_IMAGE else 'patroni' if im==PG_IMAGE else 'proxy')+'_image_id']=image_id
+        print('PASS PHASE57_MANDATORY_TRIVY_GATES',flush=True)
+        token=secrets.token_hex(8)
+        project='prooflayer-p57-'+token
+        env=os.environ.copy()
+        env.update(P56_TOKEN=token,P56_SCOPE='lab'+token,
+                   P56_PG_PASSWORD=secrets.token_urlsafe(25),
+                   P56_REPL_PASSWORD=secrets.token_urlsafe(25))
+        command=['docker','compose','-p',project,'-f',str(COMPOSE)]
+        def compose(*args,timeout=90,check=True):
+            return run(command+list(args),env=env,timeout=timeout,check=check)
+        def pg(service,query,db='postgres'):
+            if service not in ('pg1','pg2'):raise ValueError('invalid lab service')
+            return compose('exec','-T','-u','postgres',service,'psql','-X','-v','ON_ERROR_STOP=1',
+                  '-h','/tmp','-U','postgres','-d',db,'-At','-c',query,timeout=25)[1]
+        def via_proxy(query,seconds=15):
+            # New TCP connection per query, routed via current /primary REST status.
+            # Connect inside the isolated proxy container; no published ports.
+            code=("import os,psycopg; "
+                  "c=psycopg.connect(host='127.0.0.1',port=15432,dbname='postgres',"
+                  "user='postgres',password=os.environ['PGPASSWORD'],connect_timeout=4); "
+                  "cur=c.cursor(); cur.execute("+repr(query)+"); "
+                  "v=cur.fetchone()[0];c.commit();print(str(v));c.close()")
+            return compose('exec','-T','proxy','/opt/patroni-venv/bin/python','-c',code,
+                          timeout=seconds)[1]
+        def wait_proxy(query,expected,seconds=100):
+            deadline=time.monotonic()+seconds
+            last_error='no attempt completed'
+            while time.monotonic()<deadline:
+                try:
+                    actual=via_proxy(query)
+                    if actual==expected:return
+                    last_error='unexpected SQL result: '+repr(actual[:160])
+                except RuntimeError as exc:
+                    last_error=str(exc)[-600:]
+                time.sleep(2)
+            roles={n:patroni(n) for n in ('pg1','pg2')}
+            # Capture only scoped proxy logs, never entire environment or command
+            # arguments. These logs show cached addresses and listener startup.
+            _,proxy_logs=compose('logs','--no-color','--tail','30','proxy',
+                                 timeout=12,check=False)
+            # Diagnostics are capped and do not contain passwords or full environment.
+            raise RuntimeError('proxy SQL check timed out: '+query[:90]+
+                               '; patroni_roles='+str(roles)+
+                               '; proxy_logs_tail='+proxy_logs[-1000:]+
+                               '; last_error='+last_error)
+
+        def patroni(service):
+            script=('import json,urllib.request; '
+               'r=urllib.request.urlopen("http://127.0.0.1:8008/patroni",timeout=3); '
+               'd=json.load(r); print(json.dumps({"role":d.get("role"),"state":d.get("state")}))')
+            ok,out=compose('exec','-T',service,'/opt/patroni-venv/bin/python','-c',script,
+                   timeout=12,check=False)
+            if not ok:return None
+            try:return json.loads(out)
+            except (ValueError,TypeError):return None
+        def await_roles(seconds=180):
+            deadline=time.monotonic()+seconds
+            while time.monotonic()<deadline:
+                found={n:patroni(n) for n in ('pg1','pg2')}
+                if all(v and v.get('state')=='running' for v in found.values()):
+                    states={n:found[n]['role'] for n in found}
+                    try:return validate_roles(states)
+                    except (RuntimeError,ValueError):pass
+                time.sleep(3)
+            details={n:patroni(n) for n in ('pg1','pg2')}
+            raise RuntimeError('Patroni roles not ready: '+str(details))
+        def wait_query(service,query,expected,seconds=90):
+            deadline=time.monotonic()+seconds
+            while time.monotonic()<deadline:
+                try:
+                    if pg(service,query)==expected:return
+                except RuntimeError:pass
+                time.sleep(2)
+            raise RuntimeError('SQL observation timeout: '+query[:100])
+        def check_rls(service):
+            if pg(service,"SELECT relrowsecurity::text||','||relforcerowsecurity::text FROM pg_class WHERE relname='tenant_records'")!='true,true':
+                raise RuntimeError('FORCED RLS disabled')
+            for tenant in ('A','B'):
+                q=("SET ROLE phase56_reader; SELECT set_config('app.tenant_id','"+tenant+"',false); "
+                   "SELECT string_agg(contract_id,',' ORDER BY contract_id) FROM tenant_records")
+                ensure_tenant_rows(pg(service,q).splitlines()[-1],tenant)
+        compose('config','--quiet')
+        started=True
+        compose('up','-d','etcd1','etcd2','etcd3',timeout=100)
+        # Verify actual etcd quorum from inside etcd node.
+        deadline=time.monotonic()+90
+        while time.monotonic()<deadline:
+            ok,out=compose('exec','-T','etcd1','/usr/local/bin/etcdctl','--endpoints=http://127.0.0.1:2379',
+                     'endpoint','health',check=False,timeout=12)
+            if ok:break
+            time.sleep(2)
+        else:raise RuntimeError('etcd majority not ready')
+        result['etcd_quorum']='PASS'
+        print('PASS PHASE57_REAL_ETCD3_QUORUM',flush=True)
+        compose('up','-d','pg1','pg2','proxy',timeout=100)
+        primary,standby=await_roles(seconds=220)
+        result['patroni']='PASS'
+        print('PASS PHASE57_PATRONI_PRIMARY_AND_REPLICA',flush=True)
+        wait_query(primary,"SELECT count(*) FROM pg_stat_replication WHERE state='streaming'",'1')
+        wait_query(standby,'SELECT pg_is_in_recovery()','t')
+        result['replication']='PASS'
+        print('PASS PHASE57_STREAMING_REPLICATION',flush=True)
+        wait_proxy('SELECT pg_is_in_recovery()', 'False')
+        result['client_reconnection']='PRE_FAILOVER_PASS'
+        print('PASS PHASE57_PROXY_ROUTES_PRIMARY',flush=True)
+        seed=("CREATE ROLE phase56_reader NOLOGIN NOBYPASSRLS; "
+              "CREATE TABLE tenant_records(tenant_id text NOT NULL, contract_id text PRIMARY KEY); "
+              "INSERT INTO tenant_records VALUES ('A','contract-a'),('B','contract-b'); "
+              "ALTER TABLE tenant_records ENABLE ROW LEVEL SECURITY; "
+              "ALTER TABLE tenant_records FORCE ROW LEVEL SECURITY; "
+              "CREATE POLICY tenant_guard ON tenant_records USING (tenant_id=current_setting('app.tenant_id',true)); "
+              "GRANT USAGE ON SCHEMA public TO phase56_reader; "
+              "GRANT SELECT ON tenant_records TO phase56_reader; "
+              "CREATE TABLE failover_markers(marker text PRIMARY KEY)")
+        pg(primary,seed)
+        marker=secrets.token_hex(12)
+        pg(primary,"INSERT INTO failover_markers VALUES ('"+marker+"')")
+        wait_proxy('SELECT marker FROM failover_markers',marker)
+        wait_query(standby,'SELECT marker FROM failover_markers',marker)
+        check_rls(standby)
+        print('PASS PHASE57_PREVERIFIED_MARKER_AND_FORCED_RLS',flush=True)
+        result['forced_rls']='PRE_PROMOTION_PASS'
+        start=time.monotonic()
+        compose('kill','-s','SIGKILL',primary,timeout=25)
+        deadline=time.monotonic()+180
+        while time.monotonic()<deadline:
+            pstate=patroni(standby)
+            if pstate and pstate.get('state')=='running' and pstate.get('role') in ('leader','primary','master'):
+                try:
+                    if pg(standby,'SELECT pg_is_in_recovery()')=='f':break
+                except RuntimeError:pass
+            time.sleep(2)
+        else:raise RuntimeError('standby was not automatically promoted under Patroni')
+        result['rto_seconds']=round(time.monotonic()-start,3)
+        result['rto_scope']='Docker kill to verified PostgreSQL writable, excludes client routing'
+        if pg(standby,'SELECT marker FROM failover_markers')!=marker:
+            raise RuntimeError('preverified replicated marker absent after failover')
+        check_rls(standby)
+        pg(standby,"INSERT INTO failover_markers VALUES ('new-primary-write')")
+        # A fresh client TCP session must traverse the SAME stable proxy address.
+        wait_proxy("SELECT marker FROM failover_markers WHERE marker='"+marker+"'",marker)
+        wait_proxy("SELECT pg_is_in_recovery()",'False')
+        wait_proxy("SELECT marker FROM failover_markers WHERE marker='new-primary-write'",'new-primary-write')
+        wait_proxy("INSERT INTO failover_markers VALUES ('proxy-reconnect-write') RETURNING marker",'proxy-reconnect-write')
+        result['client_reconnection']='PASS'
+        result['client_rto_seconds']=round(time.monotonic()-start,3)
+        result['client_rto_scope']='Docker kill to verified new successful client connection via internal proxy'
+        print('PASS PHASE57_PROXY_CLIENT_RECONNECT_AFTER_FAILOVER',flush=True)
+        # Confirm the killed primary is still stopped BEFORE explicitly restarting it.
+        ok,oldrunning=compose('ps','--status','running','--services',check=False)
+        if not ok or primary in oldrunning.splitlines():
+            raise RuntimeError('old primary unexpectedly running before the rejoin test')
+        print('PASS PHASE57_PRE_REJOIN_OLD_PRIMARY_STOPPED',flush=True)
+        # Restart ONLY the previously killed, uniquely scoped lab member.
+        compose('start',primary,timeout=90)
+        deadline=time.monotonic()+180
+        while time.monotonic()<deadline:
+            state=patroni(primary)
+            if state and state.get('state')=='running' and state.get('role') in ('replica','standby'):
+                try:
+                    if pg(primary,'SELECT pg_is_in_recovery()')=='t':break
+                except RuntimeError:pass
+            time.sleep(3)
+        else:raise RuntimeError('previous primary did not rejoin as replica')
+        # Confirm the second node remains unique primary and old node is read-only.
+        if patroni(standby).get('role') not in ('leader','primary','master'):
+            raise RuntimeError('new primary unexpectedly lost leadership')
+        if pg(primary,"SELECT marker FROM failover_markers WHERE marker='new-primary-write'")!='new-primary-write':
+            raise RuntimeError('rejoined replica lacks post-promotion write')
+        if pg(primary,"SELECT marker FROM failover_markers WHERE marker='proxy-reconnect-write'")!='proxy-reconnect-write':
+            raise RuntimeError('rejoined replica lacks proxy client write')
+        check_rls(primary)
+        wait_query(standby,"SELECT count(*) FROM pg_stat_replication WHERE state='streaming'",'1')
+        result['rejoin']='PASS'
+        print('PASS PHASE57_OLD_PRIMARY_REJOINS_AS_REPLICA',flush=True)
+        # Both nodes should now run, with exactly one primary. A running old node
+        # is EXPECTED here because it successfully rejoined as a replica.
+        restored={n:patroni(n) for n in ('pg1','pg2')}
+        if not all(st and st.get('state')=='running' for st in restored.values()):
+            raise RuntimeError('one or more Patroni nodes not running after rejoin: '+str(restored))
+        final_primary, final_standby=validate_roles({n:st['role'] for n,st in restored.items()})
+        if (final_primary,final_standby)!=(standby,primary):
+            raise RuntimeError('unexpected roles after rejoin: '+str(restored))
+        result['automatic_failover']='PASS';result['forced_rls']='PASS'
+        print('PASS PHASE57_AUTOMATIC_FAILOVER_AND_WRITABLE_STANDBY',flush=True)
+        print('PASS PHASE57_POST_PROMOTION_FORCED_RLS_AND_MARKER',flush=True)
+        print('PHASE57_PATRONI: PASS\nPHASE57_FAILOVER: PASS\nPHASE57_REJOIN: PASS\nPHASE57_CLIENT_RECONNECT: PASS\nPHASE57_HA: NOT_PROVEN\nPRODUCTION: BLOCKED',flush=True)
+    except Exception as exc:
+        result['errors'].append(str(exc))
+        print('PHASE57_PATRONI: BLOCKED\nPHASE57_HA: NOT_PROVEN\nPRODUCTION: BLOCKED\nERROR: '+str(exc),flush=True)
+    finally:
+        if started and project and env:
+            # Cleanup only project-local disposable containers, networks and volumes.
+            try:run(['docker','compose','-p',project,'-f',str(COMPOSE),'down','-v','--remove-orphans'],
+                env=env,timeout=90)
+            except Exception as ex:result['errors'].append('cleanup: '+str(ex))
+        REPORT.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+        print('REPORT: '+str(REPORT),flush=True)
+    return 0 if all(result[k]=='PASS' for k in ('automatic_failover','rejoin','client_reconnection')) and not result['errors'] else 1
+
+if __name__=='__main__':sys.exit(main())

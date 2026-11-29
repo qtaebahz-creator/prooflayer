@@ -1,0 +1,295 @@
+{
+  "format": "prooflayer-phase222-integration/0.1",
+  "version": "0.7.0",
+  "ranAt": "2026-11-28T13:35:49.885790Z",
+  "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "result": "PASS",
+  "passed": 56,
+  "total": 56,
+  "checks": [
+    {
+      "id": "A1.health_ok",
+      "status": "PASS",
+      "detail": "{'service': 'prooflayer', 'status': 'ok', 'version': '0.7.0', 'witness': {'status': 'ok'}}"
+    },
+    {
+      "id": "A2.health_version",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "A3.health_witness_ok",
+      "status": "PASS",
+      "detail": "{'status': 'ok'}"
+    },
+    {
+      "id": "A4.health_hides_witness_details",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "A5.ledger_empty_and_valid",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "B1.register_without_token_401",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "B2.register_wrong_token_401",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "B3.register_with_token_201",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "B4.F4_state_without_token_401",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "B5.F4_events_without_token_401",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "B6.F4_dry_run_without_token_401",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "B7.F5_authorize_without_token_401",
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "id": "B8.F5_no_side_effect",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "C1.secret_field_apiKey_400",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "C2.secret_field_password_400",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "C3.secret_field_accessKey_400",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "C4.secret_field_clientCredential_400",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "C5.secret_field_connectionString_400",
+      "status": "PASS",
+      "detail": "400"
+    },
+    {
+      "id": "C6.secret_contract_not_stored",
+      "status": "PASS",
+      "detail": "404"
+    },
+    {
+      "id": "C7.secret_not_in_database",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "D1.approve",
+      "status": "PASS",
+      "detail": "200 {'approvals': [], 'authority': {'activeAuthorizationCount': 0, 'revocation': None, 'revoked': False}, 'budget': {'aggregate': {'costUsd': 0.0, 'toolCalls': 0}, 'maximumCostUsd': 5.0, 'maximumDelegationDepth': 0, 'maximumToolCalls': 40}, 'contractId': 'aec.github.fix-73', 'costUsd': 0.0, 'criteria': [{'description': 'The repository CI test suite passes.', 'evidenceFrom': ['ci'], 'id': 'ci_tests_passed', 'required': True, 'type': 'deterministic'}, {'description': 'GitHub confirms that a pull request was created and remains unmerged.', 'evidenceFrom': ['github'], 'id': 'pull_request_created', 'required': True, 'type': 'external_attestation'}, {'description': 'No protected branch settings or restricted files were changed.', 'evidenceFrom': ['github', 'ci'], 'id': 'protected_files_unchanged', 'required': True, 'type': 'deterministic'}], 'delegation': {'childContractIds': [], 'delegatedBy': None, 'depth': 0, 'parentContractId': None}, 'evidence': {}, 'goal': {'description': 'Fix GitHub issue 73 and create a pull request without merging it.', 'expectedOutput': {'type': 'github.pull_request'}, 'input': {'issueNumber': 73, 'repository': 'example/project'}}, 'input': {'issueNumber': 73, 'repository': 'example/project'}, 'issuerId': 'repo-owner-001', 'ledgerRootHash': '850d874284146fada92aebcd21b0d7998c3d0a29f0681f8dff6945775c273500', 'pendingApprovals': [], 'receipt': None, 'recovery': {'actions': [], 'declaredActions': [{'class': 'inverse', 'id': 'github.close_pull_request', 'requiredRole': 'contract_issuer', 'tool': 'github.close_pull_request'}, {'class': 'inverse', 'id': 'github.delete_created_branch', 'requiredRole': 'contract_issuer', 'tool': 'github.delete_created_branch'}], 'limits': {'maximumCostUsd': 0.0, 'maximumToolCalls': 2}, 'strategy': 'inverse', 'usage': {'costUsd': 0.0, 'toolCalls': 0}}, 'specVersion': '0.1.0', 'status': 'approved', 'toolCalls': 0}"
+    },
+    {
+      "id": "D2.activate",
+      "status": "PASS",
+      "detail": "200 active"
+    },
+    {
+      "id": "D3.allowed_tool_allow",
+      "status": "PASS",
+      "detail": "{'action': 'github.read_issue', 'authorizationId': 'auth_bc8eb153eb71482bbb41442146d987fd', 'contractId': 'aec.github.fix-73', 'decision': 'allow', 'expiresAt': '2026-11-28T13:36:48.300025Z', 'reason': 'contract_allows_action', 'status': 'active'}"
+    },
+    {
+      "id": "D4.authorization_validates",
+      "status": "PASS",
+      "detail": "200 {'authorization': {'action': 'github.read_issue', 'authorizationId': 'auth_bc8eb153eb71482bbb41442146d987fd', 'expiresAt': '2026-11-28T13:36:48.300025Z', 'issuedAt': '2026-11-28T13:35:48.300035Z', 'revokedAt': None}, 'reason': 'authorization_active', 'valid': True}"
+    },
+    {
+      "id": "D5.denied_tool_deny",
+      "status": "PASS",
+      "detail": "{'action': 'github.merge_pull_request', 'contractId': 'aec.github.fix-73', 'decision': 'deny', 'reason': 'explicitly_denied', 'status': 'active'}"
+    },
+    {
+      "id": "D6.pull_request_needs_approval",
+      "status": "PASS",
+      "detail": "{'action': 'github.create_pull_request', 'approvalRequestId': 'areq_808913f6fa9142cc8b16ba5c27103ef5', 'contractId': 'aec.github.fix-73', 'decision': 'require_approval', 'reason': 'human_approval_required', 'requiredRole': 'repository_owner', 'status': 'active'}"
+    },
+    {
+      "id": "D7.unknown_tool_deny",
+      "status": "PASS",
+      "detail": "{'action': 'github.delete_everything', 'contractId': 'aec.github.fix-73', 'decision': 'deny', 'reason': 'not_in_allowlist', 'status': 'active'}"
+    },
+    {
+      "id": "D8.budget_counts_only_allowed",
+      "status": "PASS",
+      "detail": "1"
+    },
+    {
+      "id": "D9.evidence_ci_tests_passed",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "D10.evidence_pull_request_created",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "D11.evidence_protected_files_unchanged",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "D12.fulfill_signed_receipt",
+      "status": "PASS",
+      "detail": "200 fulfilled"
+    },
+    {
+      "id": "D13.state_fulfilled",
+      "status": "PASS",
+      "detail": "fulfilled"
+    },
+    {
+      "id": "E1.ledger_chain_valid",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E2.witness_matches_ledger",
+      "status": "PASS",
+      "detail": "13 vs 13"
+    },
+    {
+      "id": "E3.verify_includes_witness",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "E4.events_api_matches",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "F1.bundle_download",
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "id": "F2.offline_verify_pass",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "F3.trust_level_pinned",
+      "status": "PASS",
+      "detail": "pinned-trust-anchor"
+    },
+    {
+      "id": "F4.tampered_bundle_fails",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "G1.event_written_witness_degraded",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "G2.mutation_blocked_503",
+      "status": "PASS",
+      "detail": "503"
+    },
+    {
+      "id": "G3.health_degraded_503",
+      "status": "PASS",
+      "detail": "503"
+    },
+    {
+      "id": "G4.recovers_after_fix",
+      "status": "PASS",
+      "detail": "201"
+    },
+    {
+      "id": "G5.witness_caught_up",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "H1.state_recovered_after_restart",
+      "status": "PASS",
+      "detail": "fulfilled"
+    },
+    {
+      "id": "H2.witness_ok_after_restart",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "H3.pinned_minimum_accepted",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "I1.F3_truncated_chain_alone_looks_valid",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "I2.F3_delete_last_event_rejected",
+      "status": "PASS",
+      "detail": "ledger_rollback"
+    },
+    {
+      "id": "I3.good_copy_starts_cleanly",
+      "status": "PASS",
+      "detail": "None"
+    },
+    {
+      "id": "I4.old_database_restore_rejected",
+      "status": "PASS",
+      "detail": "ledger_rollback"
+    },
+    {
+      "id": "I5.forged_receipt_rejected",
+      "status": "PASS",
+      "detail": "receipt_signature_invalid"
+    },
+    {
+      "id": "I6.removed_receipt_rejected",
+      "status": "PASS",
+      "detail": "receipt_sequence_gap"
+    },
+    {
+      "id": "I7.witness_deleted_below_pin_rejected",
+      "status": "PASS",
+      "detail": "witness_rollback"
+    }
+  ],
+  "controls": {
+    "C03": "IMPLEMENTED_LOCAL (witness on same machine; not VERIFIED)"
+  }
+}

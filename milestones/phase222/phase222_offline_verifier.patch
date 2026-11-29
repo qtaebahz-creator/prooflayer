@@ -1,0 +1,45 @@
+--- a/src/prooflayer/offline_verifier.py	2026-11-28 13:40:46.699787500 +0000
++++ b/src/prooflayer/offline_verifier.py	2026-11-28 13:40:59.218471200 +0000
+@@ -4,6 +4,7 @@
+ import json
+ import os
+ import zipfile
++import zlib
+ from copy import deepcopy
+ from datetime import datetime, timezone
+ from pathlib import Path, PurePosixPath
+@@ -271,7 +272,14 @@
+ 
+     try:
+         archive = zipfile.ZipFile(path)
+-    except (OSError, zipfile.BadZipFile):
++    except (
++        OSError,
++        ValueError,
++        EOFError,
++        NotImplementedError,
++        zipfile.BadZipFile,
++        zipfile.LargeZipFile,
++    ):
+         report.check("bundle.open", False, "bundle is not a readable ZIP archive")
+         return report.finish()
+ 
+@@ -296,7 +304,17 @@
+             return report.finish()
+         try:
+             files = {item.filename: archive.read(item) for item in infos}
+-        except (OSError, RuntimeError, zipfile.BadZipFile):
++        except (
++            OSError,
++            RuntimeError,
++            ValueError,
++            EOFError,
++            NotImplementedError,
++            zlib.error,
++            zipfile.BadZipFile,
++        ):
++            # Phase 222: corrupted deflate data raised zlib.error and crashed the
++            # verifier instead of failing closed with a report.
+             report.check("bundle.read", False, "archive payloads could not be read safely")
+             return report.finish()
+ 

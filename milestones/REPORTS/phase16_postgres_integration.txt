@@ -1,0 +1,15 @@
+PostgreSQL server_version_num=160015
+test_concurrent_writers_preserve_empty_and_existing_chain (phase16_postgres_cases.FoundationPostgresTests.test_concurrent_writers_preserve_empty_and_existing_chain) ... ok
+test_contract_and_event_commit_or_roll_back_together_and_scope_clears (phase16_postgres_cases.FoundationPostgresTests.test_contract_and_event_commit_or_roll_back_together_and_scope_clears) ... ok
+test_cross_tenant_writes_are_refused (phase16_postgres_cases.FoundationPostgresTests.test_cross_tenant_writes_are_refused) ... ok
+test_disabled_user_suspended_tenant_and_invalid_text (phase16_postgres_cases.FoundationPostgresTests.test_disabled_user_suspended_tenant_and_invalid_text) ... ok
+test_disposable_backup_restore_preserves_session_rls_and_chain (phase16_postgres_cases.FoundationPostgresTests.test_disposable_backup_restore_preserves_session_rls_and_chain) ... ok
+test_http_login_cookie_tenant_isolation_and_logout (phase16_postgres_cases.FoundationPostgresTests.test_http_login_cookie_tenant_isolation_and_logout) ... ok
+test_rls_on_all_eight_tables_and_connection_reuse (phase16_postgres_cases.FoundationPostgresTests.test_rls_on_all_eight_tables_and_connection_reuse) ... ok
+test_schema_and_unprivileged_role (phase16_postgres_cases.FoundationPostgresTests.test_schema_and_unprivileged_role) ... ok
+test_session_survives_service_restart_and_can_expire (phase16_postgres_cases.FoundationPostgresTests.test_session_survives_service_restart_and_can_expire) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 1.684s
+
+OK

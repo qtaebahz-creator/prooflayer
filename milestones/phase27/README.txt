@@ -1,0 +1,1 @@
+Generated milestones/phase27/artifacts/ is intentionally absent from the release. Generate on Windows through Docker Python 3.12 using the documented command. No unverified artifact hashes are invented.

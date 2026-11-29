@@ -1,0 +1,14 @@
+FROM prooflayer-etcd:patched-v1 AS source
+# Prepare restrictive ownership/mode in an intermediate stage, since scratch has no shell.
+FROM debian:bookworm-slim AS datadir
+RUN mkdir -p /var/lib/etcd && chmod 700 /var/lib/etcd && chown 65532:65532 /var/lib/etcd
+FROM scratch
+COPY --from=source /usr/local/bin/etcd /usr/local/bin/etcd
+COPY --from=source /usr/local/bin/etcdctl /usr/local/bin/etcdctl
+COPY --from=source /usr/local/bin/etcdutl /usr/local/bin/etcdutl
+COPY --from=source /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=datadir --chown=65532:65532 /var/lib/etcd/ /var/lib/etcd/
+USER 65532:65532
+WORKDIR /var/lib/etcd
+EXPOSE 2379 2380
+ENTRYPOINT ["/usr/local/bin/etcd"]

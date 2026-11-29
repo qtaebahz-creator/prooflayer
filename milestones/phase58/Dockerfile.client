@@ -1,0 +1,20 @@
+# Phase58 Fix1 — offline verified cryptography wheel for real ProofLayer imports.
+# Disposable lab image ONLY; requires a fresh Trivy check before use.
+FROM prooflayer-patroni:patched-v2
+# The base image is Alpine/Python 3.14 and has no pip at runtime.
+# Provide the cffi runtime from the Alpine repository; pip is not installed.
+RUN apk add --no-cache py3-cffi
+COPY milestones/phase28/alpine-wheelhouse/cryptography-50.0.2-cp311-abi3-musllinux_1_2_x86_64.whl /tmp/cryptography.whl
+# Cryptography cp311-abi3/musllinux wheel is compatible with CPython 3.14.
+# Refuse any wheel-byte drift; extract only the exact reviewed local wheel.
+RUN /opt/patroni-venv/bin/python -c 'import hashlib, pathlib, site, zipfile; p=pathlib.Path("/tmp/cryptography.whl"); expected="85d0d9a31b9098e98534226d5686b47264b95e62ce459dc2e62fdfc809f9fe93"; assert hashlib.sha256(p.read_bytes()).hexdigest()==expected,"cryptography wheel hash mismatch"; zipfile.ZipFile(p).extractall(site.getsitepackages()[0])' \
+    && rm /tmp/cryptography.whl
+# System Alpine cffi is outside the isolated Patroni venv; resolve only at runtime.
+ENV PYTHONPATH=/usr/lib/python3.14/site-packages:/opt/phase58/src
+COPY src/prooflayer /opt/phase58/src/prooflayer
+COPY migrations/0001_foundation.sql /opt/phase58/migrations/0001_foundation.sql
+COPY milestones/phase58/lab_app.py /opt/phase58/lab_app.py
+# Fail the Docker BUILD early if any signing or runtime dependency is missing.
+RUN /opt/patroni-venv/bin/python -c 'import cffi, psycopg, prooflayer; from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey; k=Ed25519PrivateKey.generate(); assert len(k.sign(b"phase58-import-smoke"))==64; from prooflayer.foundation.repositories import ContractRepository, EventRepository; print("PASS PHASE58_RUNTIME_IMPORT_SMOKE")'
+USER postgres
+ENTRYPOINT ["/opt/patroni-venv/bin/python", "/opt/phase58/lab_app.py"]

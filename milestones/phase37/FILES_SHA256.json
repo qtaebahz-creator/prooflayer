@@ -1,0 +1,9 @@
+{
+  "milestones/phase37/nginx.conf": "4e527871ce8b4682e3d505d34cdebdf4de9119d9ca077c5fe38d62faffad8a3c",
+  "milestones/phase37/Dockerfile.nginx-candidate": "1e8ad9409ab767eeafe0c31a21987382dea0b3e8d89579aab2cbe75c17b2f721",
+  "milestones/phase37/phase37_gate.py": "e88f88366f8e168cadea5a0028eb4d7cfd2d72bae3d4a7e05bee16a9e99e53d1",
+  "milestones/phase37/README.md": "dceabb33a48d781e40a4c23c13d8247bfc1afe4d4900142006e6880da54aef8f",
+  "scripts/run-phase36-nginx-regression.py": "3ff9395ac807fb54824530ad98cd27a0b347649010bcb0ee1c1ffe1402ce5fd0",
+  "scripts/run-phase37-disposable.py": "820e04fa06e1f1f51f5ca4d8a33714ccc67463ddbf06cb45d16d01850fcb60e7",
+  "tests/test_phase37.py": "33a8502cf6d39a70247423b04ceed21232b61faba564335f107ba936384c8f82"
+}

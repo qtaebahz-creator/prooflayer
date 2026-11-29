@@ -1,0 +1,5 @@
+# Dedicated local-only TCP-routing image; inherit security-scanned Patroni runtime.
+FROM prooflayer-patroni:patched-v2
+COPY milestones/phase57/primary_proxy.py /opt/phase57/primary_proxy.py
+USER postgres
+ENTRYPOINT ["/opt/patroni-venv/bin/python", "/opt/phase57/primary_proxy.py"]

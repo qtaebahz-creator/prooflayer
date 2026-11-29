@@ -1,0 +1,18 @@
+# Disposable laboratory image. Based on the previously validated Phase54 PostgreSQL
+# image; any newly installed packages MUST pass a fresh Trivy scan before testing.
+FROM prooflayer-phase32-postgres:patched-v2
+RUN apk update && apk upgrade --no-cache \
+    && apk add --no-cache python3 py3-pip py3-virtualenv \
+    && python3 -m venv /opt/patroni-venv \
+    && /opt/patroni-venv/bin/pip install --no-cache-dir --disable-pip-version-check \
+       'patroni[etcd3]==4.1.5' 'psycopg[binary]>=3.2,<4' \
+    && /opt/patroni-venv/bin/patroni --version
+# pip 26.2+ embeds a CycloneDX SBOM for its vendored libraries; pip is only
+# required at build time. Uninstall from runtime venv (do not ignore CVEs).
+RUN /opt/patroni-venv/bin/python -m pip uninstall -y pip \
+    && test ! -d /opt/patroni-venv/lib/python3.14/site-packages/pip \
+    && /opt/patroni-venv/bin/patroni --version
+COPY milestones/phase56/patroni.yml /etc/patroni.yml
+COPY milestones/phase56/entrypoint.sh /usr/local/bin/phase56-entrypoint
+RUN chmod 755 /usr/local/bin/phase56-entrypoint
+ENTRYPOINT ["/usr/local/bin/phase56-entrypoint"]

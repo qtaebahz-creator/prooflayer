@@ -1,0 +1,26 @@
+# Phase 223 security refresh of the Phase30/32 DISPOSABLE backend candidate.
+# Same SHA256-locked offline wheels as milestones/phase32/Dockerfile.backend; the only change is that
+# ALL Alpine runtime packages are upgraded (phase32 upgraded zlib only). On 2026-11-28 the
+# historical image carried 16 HIGH findings in krb5-libs with a fix available.
+# The historical tag prooflayer-phase32-backend:local is intentionally NOT replaced.
+# Local testing only; production remains BLOCKED.
+FROM python:3.12-alpine AS builder
+COPY milestones/phase28/alpine-wheelhouse/ /opt/prooflayer-wheels/
+COPY milestones/phase28/requirements-alpine-py312.lock /opt/prooflayer-requirements.lock
+RUN python -m pip install --disable-pip-version-check --no-index --no-cache-dir \
+    --find-links=/opt/prooflayer-wheels --require-hashes --target /opt/prooflayer-site \
+    -r /opt/prooflayer-requirements.lock \
+    && PYTHONPATH=/opt/prooflayer-site python -c 'import cryptography, psycopg, cffi'
+
+FROM python:3.12-alpine AS runtime
+USER root
+RUN apk update -q && apk upgrade --no-cache \
+    && apk info -v zlib
+RUN python -m pip uninstall --yes pip \
+    && rm -rf /root/.cache/pip /tmp/*
+COPY --from=builder /opt/prooflayer-site/ /opt/prooflayer-site/
+ENV PYTHONPATH=/opt/prooflayer-site:/work/src \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /work
+USER 65532:65532

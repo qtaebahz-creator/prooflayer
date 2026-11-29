@@ -1,0 +1,18 @@
+[Unit]
+Description=ProofLayer validated SQLite backup + witness log snapshot
+
+[Service]
+Type=oneshot
+User=prooflayer
+Group=prooflayer
+ExecStart=/opt/prooflayer/venv/bin/python /opt/prooflayer/app/deploy/vps/backup.py
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/prooflayer
+ReadOnlyPaths=/var/lib/prooflayer-witness
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=

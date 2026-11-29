@@ -1,0 +1,31 @@
+{
+  "status": "STATIC_GUARDS_PASS_NOT_PRODUCTION_READY",
+  "checks": {
+    "postgres_data_ephemeral": true,
+    "database_not_published": true,
+    "backend_not_published": true,
+    "ingress_loopback_only": true,
+    "private_network": true,
+    "nonprivileged_containers": true,
+    "backend_read_only": true,
+    "proxy_read_only": true,
+    "database_password_required": true,
+    "app_password_required": true,
+    "application_liveness_healthcheck": true,
+    "billing_migration_not_applied": true,
+    "explicit_disposable_ack": true,
+    "random_compose_project": true,
+    "docker_cleanup_no_volume_deletion": true,
+    "tls_explicit_certificates": true,
+    "no_insecure_global_trust": true,
+    "docker_dependency_bounded": true
+  },
+  "blockers": [],
+  "limitations": [
+    "Regex/string static audit is not a substitute for parsed Compose validation.",
+    "Docker runtime and negative fault-injection checks must run on Windows.",
+    "Dependencies are bounded but not locked by hashes or scanned for current CVEs.",
+    "No production secrets manager, external backup retention, monitoring alerts or DR targets validated.",
+    "Production authentication, HTTPS certificates and billing migrations not approved."
+  ]
+}

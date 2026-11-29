@@ -1,0 +1,89 @@
+{
+  "specVersion": "0.1.0",
+  "contractId": "prooflayer.github.pilot-001",
+  "issuer": {
+    "type": "human",
+    "id": "YOUR-GITHUB-LOGIN",
+    "displayName": "Repository owner"
+  },
+  "goal": {
+    "description": "Fix one issue in a test repository and create a draft pull request without merging it.",
+    "input": {
+      "repository": "YOUR-OWNER/YOUR-TEST-REPOSITORY",
+      "issueNumber": 1
+    },
+    "expectedOutput": {
+      "type": "github.pull_request"
+    }
+  },
+  "permissions": {
+    "allowedTools": [
+      "github.read_issue",
+      "github.create_branch",
+      "github.write_file",
+      "github.create_pull_request",
+      "github.get_pull_request"
+    ],
+    "deniedTools": [
+      "github.merge_pull_request",
+      "github.close_pull_request",
+      "github.delete_created_branch",
+      "github.delete_repository",
+      "github.modify_protected_branch"
+    ],
+    "simulateOnlyTools": []
+  },
+  "constraints": {
+    "deadline": "2027-12-31T23:59:59Z",
+    "maximumCostUsd": 5.0,
+    "maximumToolCalls": 40,
+    "maximumDelegationDepth": 0
+  },
+  "successCriteria": [
+    {
+      "id": "ci_tests_passed",
+      "type": "deterministic",
+      "description": "All GitHub check runs on the pull request head complete successfully.",
+      "check": "ci.tests_passed",
+      "required": true,
+      "evidenceFrom": ["ci"]
+    },
+    {
+      "id": "pull_request_created",
+      "type": "external_attestation",
+      "description": "GitHub confirms that the pull request is open and unmerged.",
+      "check": "github.pull_request.open_and_unmerged",
+      "required": true,
+      "evidenceFrom": ["github"]
+    },
+    {
+      "id": "protected_files_unchanged",
+      "type": "deterministic",
+      "description": "No protected workflow, ownership, or security file was changed.",
+      "check": "github.protected_resources_unchanged",
+      "required": true,
+      "evidenceFrom": ["github"]
+    }
+  ],
+  "approvals": [
+    {
+      "before": "github.create_pull_request",
+      "requiredRole": "repository_owner",
+      "mode": "once"
+    }
+  ],
+  "recovery": {
+    "strategy": "manual",
+    "actions": []
+  },
+  "privacy": {
+    "evidenceMode": "hash",
+    "retentionDays": 30,
+    "sensitiveFields": []
+  },
+  "metadata": {
+    "example": true,
+    "environment": "disposable-test-repository",
+    "domain": "software-development"
+  }
+}

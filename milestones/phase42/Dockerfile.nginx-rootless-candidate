@@ -1,0 +1,11 @@
+# PHASE42 DISPOSABLE RESEARCH CANDIDATE. Not a production approval.
+# Do not replace the validated Phase40 HTTPS fixture with this image until
+# private key access has been solved without relaxing key confidentiality.
+ARG NGINX_BASE_REF=nginx:stable-alpine@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311
+FROM ${NGINX_BASE_REF}
+ARG NGINX_BASE_REF
+LABEL org.prooflayer.phase42.base-ref="${NGINX_BASE_REF}" \
+      org.prooflayer.phase42.scope="disposable-rootless-probe-only"
+COPY milestones/phase42/nginx.conf /etc/nginx/nginx.conf
+COPY milestones/phase42/probe.conf /etc/nginx/probe.conf
+USER 101:101

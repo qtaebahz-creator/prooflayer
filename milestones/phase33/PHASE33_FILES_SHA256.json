@@ -1,0 +1,10 @@
+{
+  "scope": "Phase33 new files only",
+  "sha256": {
+    "scripts/phase33_security_gate.py": "0827f988ef18fbbc567796372e9cd3ce13388ba0e64ef578eef974b694f24e5c",
+    "scripts/run-phase33-disposable.py": "f3524b9df362a6e8aa31ae01c6e411300146ab50317d93455fddaeea5ba3c19d",
+    "tests/test_phase33_security_gate.py": "259b62f19c7016cb5007dd4bac254dbb156337defbcee207d65ed4fe15587819",
+    "milestones/phase33/README.md": "e9be3acfad876445226e1d23e8683c57d98147c910d74588d8c95b1ef86991db",
+    "PHASE33_README.md": "adc612623350529dcf1b204bbcca64e73a2407c2ff9d05f4938d5079c81ddd7a"
+  }
+}

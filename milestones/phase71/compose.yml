@@ -1,0 +1,38 @@
+# PHASE71 DISPOSABLE LAB ONLY: never expose ports, never connect real fencing.
+services:
+  etcd1:
+    image: prooflayer-etcd:patched-v2
+    command: ["--name=etcd1", "--data-dir=/var/lib/etcd", "--listen-client-urls=http://0.0.0.0:2379", "--advertise-client-urls=http://etcd1:2379", "--listen-peer-urls=http://0.0.0.0:2380", "--initial-advertise-peer-urls=http://etcd1:2380", "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", "--initial-cluster-token=${P71_TOKEN}"]
+    volumes: ["etcd1-data:/var/lib/etcd"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd2:
+    image: prooflayer-etcd:patched-v2
+    command: ["--name=etcd2", "--data-dir=/var/lib/etcd", "--listen-client-urls=http://0.0.0.0:2379", "--advertise-client-urls=http://etcd2:2379", "--listen-peer-urls=http://0.0.0.0:2380", "--initial-advertise-peer-urls=http://etcd2:2380", "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", "--initial-cluster-token=${P71_TOKEN}"]
+    volumes: ["etcd2-data:/var/lib/etcd"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd3:
+    image: prooflayer-etcd:patched-v2
+    command: ["--name=etcd3", "--data-dir=/var/lib/etcd", "--listen-client-urls=http://0.0.0.0:2379", "--advertise-client-urls=http://etcd3:2379", "--listen-peer-urls=http://0.0.0.0:2380", "--initial-advertise-peer-urls=http://etcd3:2380", "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", "--initial-cluster-token=${P71_TOKEN}"]
+    volumes: ["etcd3-data:/var/lib/etcd"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  probe:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase71-container-probe.py"]
+    volumes: ["..:/work:ro"]
+    environment:
+      PHASE71_ACTION: ${P71_ACTION:-before}
+      PHASE71_RUN_ID: ${P71_RUN_ID}
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: ["/tmp"]
+networks:
+  lab:
+    internal: true
+volumes:
+  etcd1-data: {}
+  etcd2-data: {}
+  etcd3-data: {}

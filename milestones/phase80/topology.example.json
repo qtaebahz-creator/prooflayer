@@ -1,0 +1,11 @@
+{
+  "schema": "phase78-three-member-preparation-v1",
+  "members": [
+    {"id":"etcd-a","advertise_ip":"10.78.0.11","fault_domain":"rack-a","peer_dns_san":"etcd-a.example.internal","client_port":2379,"peer_port":2380,"voting":true},
+    {"id":"etcd-b","advertise_ip":"10.78.0.12","fault_domain":"rack-b","peer_dns_san":"etcd-b.example.internal","client_port":2379,"peer_port":2380,"voting":true},
+    {"id":"etcd-c","advertise_ip":"10.78.0.13","fault_domain":"rack-c","peer_dns_san":"etcd-c.example.internal","client_port":2379,"peer_port":2380,"voting":true}
+  ],
+  "fencing":"DISABLED",
+  "promotion":"DISABLED",
+  "production":"BLOCKED"
+}

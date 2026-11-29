@@ -1,0 +1,1 @@
+Phase 86 adds actual operator-opt-in mTLS and read-only etcdctl probes for three *pre-existing* independent hosts. The tests and synthetic example do not prove hosts exist. No automatic provisioning, mutations, fencing, database promotion, or production claim. See PHASE86_START_HERE.md.

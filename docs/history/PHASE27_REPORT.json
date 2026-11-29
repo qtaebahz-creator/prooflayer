@@ -1,0 +1,28 @@
+{
+  "phase": 27,
+  "status": "LOCAL_TESTS_PASS_WHEELHOUSE_GENERATION_PENDING_NOT_PRODUCTION_READY",
+  "local_tests": {
+    "passed": 332,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "new_tests": 14,
+  "network_operations_run": false,
+  "docker_run_in_creation_environment": false,
+  "wheel_hash_lock_created": false,
+  "wheel_sbom_generated": false,
+  "target": "Linux amd64 CPython 3.12",
+  "production_ready": false,
+  "files_added": [
+    "scripts/phase27_supply_chain.py",
+    "tests/test_phase27_supply_chain.py",
+    "PHASE27_README.md",
+    "phase27/README.txt"
+  ],
+  "limitations": [
+    "Run Docker-based wheelhouse generation and offline verification on Windows",
+    "Audit all resolved wheels and base OS/OCI images",
+    "Approve base image digest, persistent staging, external backups, secrets and billing before production"
+  ]
+}

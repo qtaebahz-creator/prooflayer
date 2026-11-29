@@ -1,0 +1,30 @@
+{
+  "scope": "CONFIG_TEMPLATE_ONLY",
+  "etcd": {
+    "peer_tls_required": true,
+    "client_tls_required": true,
+    "verify_peer_identity": true,
+    "ca_file": null,
+    "cert_file": null,
+    "key_file": null
+  },
+  "patroni": {
+    "https_required": true,
+    "rest_auth_required": true,
+    "client_auth_required": true,
+    "ca_file": null,
+    "cert_file": null,
+    "key_file": null
+  },
+  "network": {
+    "default_deny": true,
+    "allowed_ingress_documented": false,
+    "acl_evidence": null
+  },
+  "rotation": {
+    "enabled": true,
+    "documented_schedule": null,
+    "revocation_procedure": null
+  },
+  "no_embedded_private_keys": true
+}

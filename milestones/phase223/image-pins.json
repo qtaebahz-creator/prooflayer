@@ -1,0 +1,19 @@
+{
+  "schema": "prooflayer-phase223-image-pins/0.1",
+  "pinned_utc": "2026-11-28T14:00:07.408690+00:00",
+  "note": "Local Docker image IDs (not registry digests). Trust on first use; review before relying on them.",
+  "images": {
+    "backend": {
+      "tag": "prooflayer-phase223-backend:patched-v3",
+      "local_image_id": "sha256:48b2026093e8796400e4ca8f20ab9044a58327202f670f37e704088f6c6f35a3"
+    },
+    "proxy": {
+      "tag": "prooflayer-phase32-caddy:test",
+      "local_image_id": "sha256:1341817bfdfb7b5f307b0fd90e9eac569279a0337a2dd10acb0c5353339da783"
+    },
+    "postgres": {
+      "tag": "prooflayer-phase223-postgres:patched-v3",
+      "local_image_id": "sha256:07b72262b9bf797a42bed2e811d903af7df95f0f9bbf4335e8f627a06271e8ed"
+    }
+  }
+}

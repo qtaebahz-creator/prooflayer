@@ -1,0 +1,12 @@
+{
+  "phase": 53,
+  "scope": "single-host-disposable-local-witness-emulator",
+  "production_ready": false,
+  "files": {
+    "milestones/phase53/guard.py": "d49bfa64c9a885948fe9bc5b76bb0d58725f4c38fd18c73d1c1fba8347edecb5",
+    "milestones/phase53/__init__.py": "20fde3e615a92cf2456a5cf278905f65b50e9e972d2ca7ccc3c698e810468420",
+    "milestones/phase53/README.md": "582bc21f3d9fabe871e039d925daae62eadc586bfd39da1e3f4d924fb31584b0",
+    "scripts/run-phase53-witness.py": "0b101c5c318a98db3f5e21e2bb374d12a271db60c6f16012e8b4bb511c19829a",
+    "tests/test_phase53_witness.py": "4996ebd91e33945cdd2b129009f28161a93e147c2f07ddadcecba36ed4be90c3"
+  }
+}

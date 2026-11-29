@@ -1,0 +1,35 @@
+import ast,unittest
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+TRIAL=(ROOT/'scripts/run-phase65-partition.py').read_text()
+COMPARISON=(ROOT/'scripts/run-phase65-comparison.py').read_text()
+COMPOSE=(ROOT/'milestones/phase62/compose.yml').read_text()
+class Phase65Tests(unittest.TestCase):
+ def test_compiles(self):ast.parse(TRIAL);ast.parse(COMPARISON)
+ def test_phase64_retained(self):self.assertTrue((ROOT/'scripts/run-phase64-standby.py').exists())
+ def test_network_disconnect_only_primary(self):self.assertIn("'network','disconnect','-f',network,primary_cid",TRIAL)
+ def test_scoped_network_validation(self):self.assertIn("len(scoped)!=1 or len(networks)!=1",TRIAL)
+ def test_scoped_label_check(self):self.assertIn("primary compose project label mismatch",TRIAL)
+ def test_no_host_ports(self):self.assertNotIn('ports:',COMPOSE)
+ def test_primary_still_running_after_partition(self):self.assertIn('old primary PostgreSQL still writable',TRIAL)
+ def test_old_pg_read_only_guard(self):self.assertIn('SELECT pg_is_in_recovery()',TRIAL)
+ def test_fail_closed_unknown_old_state(self):self.assertIn('old primary not conclusively fenced',TRIAL)
+ def test_stale_socket_not_fencing_evidence(self):
+  self.assertIn("'pg_ctl_no_server_running'",TRIAL)
+  self.assertIn("'no server running' in ctl_out.lower()",TRIAL)
+  self.assertNotIn('while postgres socket present',TRIAL)
+ def test_pgctl_unknown_is_fail_closed(self):
+  self.assertIn('old primary not conclusively fenced',TRIAL)
+  self.assertIn('fencing_deadline=time.monotonic()+55',TRIAL)
+ def test_etcd_quorum_during_partition(self):self.assertIn('majority etcd unhealthy',TRIAL)
+ def test_promoted_writer_observed(self):self.assertIn("result['phase65_new_primary_write']='PASS'",TRIAL)
+ def test_reconnect_old_primary_with_alias(self):self.assertIn("'network','connect','--alias',old_primary,network,primary_cid",TRIAL)
+ def test_rejoin_requires_replica(self):self.assertIn("current.get('role')=='replica'",TRIAL)
+ def test_scoped_compose_cleanup(self):self.assertIn("'down','-v','--remove-orphans'",TRIAL)
+ def test_scan_gate(self):self.assertIn('validate_vulnerabilities',TRIAL)
+ def test_trial_count_bounded(self):self.assertIn('1<=args.trials<=5',COMPARISON)
+ def test_no_prod_or_ha_claim(self):self.assertIn("'production':'BLOCKED'",COMPARISON);self.assertIn("'ha':'NOT_PROVEN'",COMPARISON)
+ def test_split_brain_not_guaranteed(self):self.assertIn("'split_brain_prevention_proven':'NOT_PROVEN'",COMPARISON)
+ def test_no_external_fencing_claim(self):self.assertIn("'external_fencing':False",COMPARISON)
+ def test_reports_on_failure(self):self.assertIn("result['failed_stage']=current_stage",TRIAL)
+if __name__=='__main__':unittest.main()

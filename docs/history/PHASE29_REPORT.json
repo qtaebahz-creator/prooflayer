@@ -1,0 +1,11 @@
+{
+  "phase": 29,
+  "integration_test": "PENDING_WINDOWS_DOCKER",
+  "images": [
+    "python:3.12-alpine",
+    "caddy:2.11.9-alpine",
+    "postgres:16.15-alpine"
+  ],
+  "requires_real_user_generated_wheelhouse": true,
+  "production_ready": false
+}

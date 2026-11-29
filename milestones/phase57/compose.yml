@@ -1,0 +1,65 @@
+# Lab only: no host ports, internal network, isolated project-scoped volumes.
+services:
+  etcd1:
+    image: prooflayer-etcd:patched-v2
+    command: ["--name=etcd1", "--data-dir=/var/lib/etcd", "--listen-client-urls=http://0.0.0.0:2379", "--advertise-client-urls=http://etcd1:2379", "--listen-peer-urls=http://0.0.0.0:2380", "--initial-advertise-peer-urls=http://etcd1:2380", "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", "--initial-cluster-token=${P56_TOKEN}"]
+    volumes: ["etcd1-data:/var/lib/etcd"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd2:
+    image: prooflayer-etcd:patched-v2
+    command: ["--name=etcd2", "--data-dir=/var/lib/etcd", "--listen-client-urls=http://0.0.0.0:2379", "--advertise-client-urls=http://etcd2:2379", "--listen-peer-urls=http://0.0.0.0:2380", "--initial-advertise-peer-urls=http://etcd2:2380", "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", "--initial-cluster-token=${P56_TOKEN}"]
+    volumes: ["etcd2-data:/var/lib/etcd"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd3:
+    image: prooflayer-etcd:patched-v2
+    command: ["--name=etcd3", "--data-dir=/var/lib/etcd", "--listen-client-urls=http://0.0.0.0:2379", "--advertise-client-urls=http://etcd3:2379", "--listen-peer-urls=http://0.0.0.0:2380", "--initial-advertise-peer-urls=http://etcd3:2380", "--initial-cluster=etcd1=http://etcd1:2380,etcd2=http://etcd2:2380,etcd3=http://etcd3:2380", "--initial-cluster-token=${P56_TOKEN}"]
+    volumes: ["etcd3-data:/var/lib/etcd"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  pg1:
+    image: prooflayer-patroni:patched-v2
+    depends_on: [etcd1, etcd2, etcd3]
+    environment: &pg_env
+      PATRONI_SCOPE: ${P56_SCOPE}
+      PATRONI_SUPERUSER_PASSWORD: ${P56_PG_PASSWORD}
+      PATRONI_REPLICATION_PASSWORD: ${P56_REPL_PASSWORD}
+      PATRONI_ETCD3_HOSTS: "'etcd1:2379','etcd2:2379','etcd3:2379'"
+      PATRONI_POSTGRESQL_LISTEN: 0.0.0.0:5432
+      PATRONI_RESTAPI_LISTEN: 0.0.0.0:8008
+      PATRONI_NAME: pg1
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg1:5432
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg1:8008
+    volumes: ["pg1-data:/var/lib/postgresql/data"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  pg2:
+    image: prooflayer-patroni:patched-v2
+    depends_on: [etcd1, etcd2, etcd3]
+    environment:
+      <<: *pg_env
+      PATRONI_NAME: pg2
+      PATRONI_POSTGRESQL_CONNECT_ADDRESS: pg2:5432
+      PATRONI_RESTAPI_CONNECT_ADDRESS: pg2:8008
+    volumes: ["pg2-data:/var/lib/postgresql/data"]
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  proxy:
+    image: prooflayer-phase57-proxy:patched-v3
+    depends_on: [pg1, pg2]
+    environment:
+      PHASE57_BACKENDS: "pg1:8008,pg2:8008"
+      PHASE57_PROXY_PORT: "15432"
+      PGPASSWORD: ${P56_PG_PASSWORD}
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+networks:
+  lab:
+    internal: true
+volumes:
+  etcd1-data: {}
+  etcd2-data: {}
+  etcd3-data: {}
+  pg1-data: {}
+  pg2-data: {}

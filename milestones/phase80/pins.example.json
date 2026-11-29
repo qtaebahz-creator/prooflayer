@@ -1,0 +1,5 @@
+{
+  "etcd-a": "<verified-ed25519-sha256-from-independent-channel>",
+  "etcd-b": "<verified-ed25519-sha256-from-independent-channel>",
+  "etcd-c": "<verified-ed25519-sha256-from-independent-channel>"
+}

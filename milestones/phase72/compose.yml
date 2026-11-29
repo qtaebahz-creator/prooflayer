@@ -1,0 +1,94 @@
+# Phase72 disposable one-host TLS/RBAC etcd lab. NO host-published ports.
+services:
+  etcd1:
+    image: prooflayer-etcd:patched-v2
+    command:
+      - --name=etcd1
+      - --data-dir=/var/lib/etcd
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://etcd1:2379
+      - --cert-file=/run/phase72/certs/server.crt
+      - --key-file=/run/phase72/certs/server.key
+      - --client-cert-auth=true
+      - --trusted-ca-file=/run/phase72/certs/ca.crt
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --initial-advertise-peer-urls=https://etcd1:2380
+      - --peer-cert-file=/run/phase72/certs/peer.crt
+      - --peer-key-file=/run/phase72/certs/peer.key
+      - --peer-client-cert-auth=true
+      - --peer-trusted-ca-file=/run/phase72/certs/ca.crt
+      - --initial-cluster=etcd1=https://etcd1:2380,etcd2=https://etcd2:2380,etcd3=https://etcd3:2380
+      - --initial-cluster-token=${P72_TOKEN}
+    volumes:
+      - etcd1-data:/var/lib/etcd
+      - ./runtime-certs:/run/phase72/certs:ro
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd2:
+    image: prooflayer-etcd:patched-v2
+    command:
+      - --name=etcd2
+      - --data-dir=/var/lib/etcd
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://etcd2:2379
+      - --cert-file=/run/phase72/certs/server.crt
+      - --key-file=/run/phase72/certs/server.key
+      - --client-cert-auth=true
+      - --trusted-ca-file=/run/phase72/certs/ca.crt
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --initial-advertise-peer-urls=https://etcd2:2380
+      - --peer-cert-file=/run/phase72/certs/peer.crt
+      - --peer-key-file=/run/phase72/certs/peer.key
+      - --peer-client-cert-auth=true
+      - --peer-trusted-ca-file=/run/phase72/certs/ca.crt
+      - --initial-cluster=etcd1=https://etcd1:2380,etcd2=https://etcd2:2380,etcd3=https://etcd3:2380
+      - --initial-cluster-token=${P72_TOKEN}
+    volumes:
+      - etcd2-data:/var/lib/etcd
+      - ./runtime-certs:/run/phase72/certs:ro
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  etcd3:
+    image: prooflayer-etcd:patched-v2
+    command:
+      - --name=etcd3
+      - --data-dir=/var/lib/etcd
+      - --listen-client-urls=https://0.0.0.0:2379
+      - --advertise-client-urls=https://etcd3:2379
+      - --cert-file=/run/phase72/certs/server.crt
+      - --key-file=/run/phase72/certs/server.key
+      - --client-cert-auth=true
+      - --trusted-ca-file=/run/phase72/certs/ca.crt
+      - --listen-peer-urls=https://0.0.0.0:2380
+      - --initial-advertise-peer-urls=https://etcd3:2380
+      - --peer-cert-file=/run/phase72/certs/peer.crt
+      - --peer-key-file=/run/phase72/certs/peer.key
+      - --peer-client-cert-auth=true
+      - --peer-trusted-ca-file=/run/phase72/certs/ca.crt
+      - --initial-cluster=etcd1=https://etcd1:2380,etcd2=https://etcd2:2380,etcd3=https://etcd3:2380
+      - --initial-cluster-token=${P72_TOKEN}
+    volumes:
+      - etcd3-data:/var/lib/etcd
+      - ./runtime-certs:/run/phase72/certs:ro
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+  probe:
+    image: prooflayer-phase58-client:lab-v1
+    entrypoint: ["/opt/patroni-venv/bin/python", "/work/scripts/phase72-container-probe.py"]
+    volumes:
+      - ..:/work:ro
+    environment:
+      PHASE72_RUN_ID: ${P72_RUN_ID}
+      PHASE72_ACTION: ${P72_ACTION:-before}
+      PHASE72_WRITER_PASSWORD: ${P72_WRITER_PASSWORD}
+    networks: [lab]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs: ["/tmp"]
+networks:
+  lab:
+    internal: true
+volumes:
+  etcd1-data: {}
+  etcd2-data: {}
+  etcd3-data: {}

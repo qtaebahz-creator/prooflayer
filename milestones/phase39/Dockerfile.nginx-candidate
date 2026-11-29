@@ -1,0 +1,6 @@
+# Phase39: explicit upstream digest; no mutable runtime base fallback.
+ARG NGINX_BASE_REF
+FROM ${NGINX_BASE_REF}
+ARG NGINX_BASE_REF
+LABEL org.prooflayer.phase39.base-ref="${NGINX_BASE_REF}"
+COPY milestones/phase39/nginx.conf /etc/nginx/nginx.conf

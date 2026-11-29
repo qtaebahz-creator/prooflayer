@@ -1,0 +1,3 @@
+# Phase 103 Candidate — 2026-11-16
+
+Adds an offline Ed25519 signature linked to a previously verified Phase102 disposable recovery report, request and handoff plan. It does not perform new recovery or independently attest host identity. No changes to prior source files. Local validation: Phase103 32/32; Phase100-103 132/132 tests PASS. Phase90-99 regression printed 357/357 OK but command transport reported timeout, so not counted as a cleanly completed run. No real Windows Phase103 run yet. Physical independent host, encryption at rest, physical-loss recovery, production RTO/RPO, HA/fencing and DR readiness: NOT_PROVEN; production BLOCKED.

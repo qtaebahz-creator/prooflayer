@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-prooflayer}
+      POSTGRES_USER: ${POSTGRES_USER:-prooflayer}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-prooflayer-local-only}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - prooflayer_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  prooflayer-foundation:
+    build:
+      context: .
+      dockerfile: Dockerfile.foundation
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prooflayer}:${POSTGRES_PASSWORD:-prooflayer-local-only}@postgres:5432/${POSTGRES_DB:-prooflayer}
+      PROOFLAYER_FOUNDATION_HOST: 0.0.0.0
+      PROOFLAYER_FOUNDATION_PORT: 8090
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${FOUNDATION_PORT:-8090}:8090"
+
+volumes:
+  prooflayer_postgres_data:

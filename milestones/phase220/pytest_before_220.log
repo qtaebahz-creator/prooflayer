@@ -1,0 +1,613 @@
+........................................................................................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+......................................................................................................... [ 20%]
+.....................................................................FFF [ 23%]
+FFFFFFFFF.................................................................................................................................. [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+............................................................ [ 36%]
+...................................................... [ 38%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+..................................................................... [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 69%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 80%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+.............................................................. [ 94%]
+........................................................................ [ 97%]
+..................................................................       [100%]
+=================================== FAILURES ===================================
+____________ Phase34EvidenceTests.test_counts_must_match_raw_trivy _____________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_counts_must_match_raw_trivy>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmp_o9ue_42/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp_o9ue_42/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_____________ Phase34EvidenceTests.test_future_timestamp_rejected ______________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_future_timestamp_rejected>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmpelcwscgf/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpelcwscgf/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_ Phase34EvidenceTests.test_historical_evidence_can_be_revalidated_when_refreshed _
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_historical_evidence_can_be_revalidated_when_refreshed>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmpb4eaywiq/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpb4eaywiq/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_______ Phase34EvidenceTests.test_host_binding_not_loopback_is_rejected ________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_host_binding_not_loopback_is_rejected>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmp9o04kiyq/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp9o04kiyq/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+___________ Phase34EvidenceTests.test_image_identity_must_be_present ___________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_image_identity_must_be_present>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmpsph19eb7/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpsph19eb7/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_____________ Phase34EvidenceTests.test_malformed_trivy_is_blocked _____________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_malformed_trivy_is_blocked>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmp10wkmlv8/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp10wkmlv8/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+______________ Phase34EvidenceTests.test_missing_trivy_is_blocked ______________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_missing_trivy_is_blocked>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmp38d0nmig/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp38d0nmig/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+______________ Phase34EvidenceTests.test_no_critical_risk_allowed ______________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_no_critical_risk_allowed>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmpvtw3gw68/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpvtw3gw68/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+________ Phase34EvidenceTests.test_no_production_approval_even_on_pass _________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_no_production_approval_even_on_pass>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmp83sxlsjy/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp83sxlsjy/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_______________ Phase34EvidenceTests.test_old_evidence_rejected ________________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_old_evidence_rejected>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmpx9q6jx2l/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpx9q6jx2l/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+_________________ Phase34EvidenceTests.test_pg_tmpfs_required __________________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_pg_tmpfs_required>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmp0oh15f9q/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp0oh15f9q/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+______________ Phase34EvidenceTests.test_wrong_caddy_cve_rejected ______________
+
+self = <test_phase34_evidence_gate.Phase34EvidenceTests testMethod=test_wrong_caddy_cve_rejected>
+
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name)
+        (self.root/'phase32').mkdir()
+        (self.root/'phase33/local-reports').mkdir(parents=True)
+        shutil.copy(ROOT/'phase32/Caddyfile',self.root/'phase32/Caddyfile')
+        shutil.copy(ROOT/'phase32/compose.phase32.yml',self.root/'phase32/compose.phase32.yml')
+        for f in (ROOT/'phase33/local-reports').glob('*.json'):
+            shutil.copy(f,self.root/'phase33/local-reports'/f.name)
+        self.ev=self.root/'phase33/local-reports'
+        self.now=datetime.now(timezone.utc)
+>       self.update_decision()
+
+tests/test_phase34_evidence_gate.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_phase34_evidence_gate.py:31: in update_decision
+    d=json.loads(p.read_text())
+                 ^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_local.py:546: in read_text
+    return PathBase.read_text(self, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.13/pathlib/_abc.py:632: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/tmp/tmpdy3w318o/phase33/local-reports/phase33-decision.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpdy3w318o/phase33/local-reports/phase33-decision.json'
+
+/usr/local/lib/python3.13/pathlib/_local.py:537: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_counts_must_match_raw_trivy
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_future_timestamp_rejected
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_historical_evidence_can_be_revalidated_when_refreshed
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_host_binding_not_loopback_is_rejected
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_image_identity_must_be_present
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_malformed_trivy_is_blocked
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_missing_trivy_is_blocked
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_no_critical_risk_allowed
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_no_production_approval_even_on_pass
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_old_evidence_rejected
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_pg_tmpfs_required
+FAILED tests/test_phase34_evidence_gate.py::Phase34EvidenceTests::test_wrong_caddy_cve_rejected
+12 failed, 2551 passed, 95 subtests passed in 65.65s (0:01:05)

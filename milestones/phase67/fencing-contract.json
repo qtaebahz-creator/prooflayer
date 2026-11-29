@@ -1,0 +1,23 @@
+{
+  "scope": "CONTRACT_NO_EXECUTOR",
+  "authority": "independent_from_database_host",
+  "mechanism": "cloud_instance_fence",
+  "principal_separated_from_db": true,
+  "unknown_outcome": "BLOCK",
+  "failure_outcome": "BLOCK",
+  "require_identity_match": true,
+  "require_fresh_controller_confirmation": true,
+  "verified_off_before_new_writer": true,
+  "audit_fields": [
+    "request_id",
+    "target_instance_id",
+    "controller_identity",
+    "requested_at",
+    "confirmed_at",
+    "provider_state",
+    "evidence_digest"
+  ],
+  "executor_configured": false,
+  "cloud_endpoint": null,
+  "credential_reference": null
+}

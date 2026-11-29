@@ -1,0 +1,40 @@
+# Phase 20: disposable, loopback-only HTTPS proxy demonstration.
+# No PostgreSQL, billing migrations, permanent volumes or host backend port.
+# Proxy joins ingress bridge for loopback port publishing; backend stays on internal network.
+name: prooflayer-phase20-disposable
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: milestones/phase20/Dockerfile.backend
+    image: prooflayer-phase20-backend:local
+    working_dir: /work
+    command: ["python", "-m", "prooflayer.phase20_demo_backend"]
+    environment:
+      PYTHONPATH: /work/src
+      PROOFLAYER_PHASE20_ORIGIN: https://localhost:18443
+    volumes:
+      - ../src:/work/src:ro
+    expose:
+      - "8090"
+    networks: [isolated]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+  proxy:
+    image: caddy:2.10.2-alpine
+    depends_on: [backend]
+    ports:
+      - "127.0.0.1:18443:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${PROOFLAYER_PHASE20_CERT_DIR:?temporary certificate path required}:/etc/caddy/certs:ro
+    networks: [isolated, ingress]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m", "/config:rw,noexec,nosuid,size=16m", "/data:rw,noexec,nosuid,size=16m"]
+networks:
+  isolated:
+    internal: true
+  ingress:
+    driver: bridge

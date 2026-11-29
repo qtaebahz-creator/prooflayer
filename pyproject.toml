@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prooflayer-starter"
+version = "0.7.0"
+description = "ProofLayer local execution contracts with a multi-tenant SaaS foundation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "ProofLayer contributors" }]
+dependencies = ["cryptography>=42"]
+
+[project.optional-dependencies]
+github-app = []
+postgres = ["psycopg[binary]>=3.2"]
+s3 = ["boto3>=1.35"]
+
+[project.scripts]
+prooflayer = "prooflayer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

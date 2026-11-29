@@ -1,0 +1,7 @@
+----------------------------------------------------------------------
+Ran 241 tests in 17.599s
+
+OK
+Warning: the bootstrap contract file differs from the durable snapshot.
+The durable contract remains authoritative; the on-disk file was ignored.
+Use a new contractId in the Control Center to create a different contract.

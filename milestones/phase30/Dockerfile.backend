@@ -1,0 +1,23 @@
+# Phase30 DISPOSABLE integration candidate only. Built from offline, SHA256-locked Alpine wheels.
+# The build stage never enters the runtime image; pip is uninstalled from the runtime filesystem.
+# NOTE: the upstream python base image still contains pip in its historical base layers.
+FROM python:3.12-alpine AS builder
+COPY milestones/phase28/alpine-wheelhouse/ /opt/prooflayer-wheels/
+COPY milestones/phase28/requirements-alpine-py312.lock /opt/prooflayer-requirements.lock
+RUN python -m pip install --disable-pip-version-check --no-index --no-cache-dir \
+    --find-links=/opt/prooflayer-wheels --require-hashes --target /opt/prooflayer-site \
+    -r /opt/prooflayer-requirements.lock \
+    && PYTHONPATH=/opt/prooflayer-site python -c 'import cryptography, psycopg, cffi'
+
+FROM python:3.12-alpine AS runtime
+USER root
+# Only the supported Alpine 3.24 repository is used; no cross-release APK mixing.
+RUN apk update -q && apk upgrade --no-cache zlib \
+    && python -m pip uninstall --yes pip \
+    && rm -rf /root/.cache/pip /tmp/*
+COPY --from=builder /opt/prooflayer-site/ /opt/prooflayer-site/
+ENV PYTHONPATH=/opt/prooflayer-site:/work/src \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /work
+USER 65532:65532

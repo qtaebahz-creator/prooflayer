@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "scope": "TEMPLATE_NOT_DEPLOYED",
+  "change_control_ticket": null,
+  "hosts": [
+    {
+      "id": "host-a",
+      "role": [
+        "postgresql",
+        "etcd"
+      ],
+      "failure_domain": "zone-a",
+      "management_address": null,
+      "management_address_verified": false,
+      "provider_instance_id": null,
+      "failure_domain_attestation": null,
+      "independent_power_domain_verified": false
+    },
+    {
+      "id": "host-b",
+      "role": [
+        "postgresql",
+        "etcd"
+      ],
+      "failure_domain": "zone-b",
+      "management_address": null,
+      "management_address_verified": false,
+      "provider_instance_id": null,
+      "failure_domain_attestation": null,
+      "independent_power_domain_verified": false
+    },
+    {
+      "id": "host-c",
+      "role": [
+        "etcd"
+      ],
+      "failure_domain": "zone-c",
+      "management_address": null,
+      "management_address_verified": false,
+      "provider_instance_id": null,
+      "failure_domain_attestation": null,
+      "independent_power_domain_verified": false
+    }
+  ],
+  "etcd_members": [
+    {
+      "id": "etcd-a",
+      "host": "host-a",
+      "peer_port": 2380,
+      "client_port": 2379
+    },
+    {
+      "id": "etcd-b",
+      "host": "host-b",
+      "peer_port": 2380,
+      "client_port": 2379
+    },
+    {
+      "id": "etcd-c",
+      "host": "host-c",
+      "peer_port": 2380,
+      "client_port": 2379
+    }
+  ],
+  "postgres_nodes": [
+    {
+      "id": "pg-a",
+      "host": "host-a",
+      "storage": "host_local_dedicated",
+      "storage_verified": false
+    },
+    {
+      "id": "pg-b",
+      "host": "host-b",
+      "storage": "host_local_dedicated",
+      "storage_verified": false
+    }
+  ],
+  "operator_approved_for_real_preflight": false
+}

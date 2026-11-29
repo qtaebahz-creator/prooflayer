@@ -1,0 +1,7 @@
+{
+  "milestones/phase38/Dockerfile.nginx-candidate": "d76968ee2695cd25eb1dd381def322fa4044e0062840595bfdc561f0ab199f46",
+  "milestones/phase38/README.md": "cd85d3830afa492a7c60a414845e97675bc4536f161eeae852f67671e7976223",
+  "milestones/phase38/__pycache__/phase38_gate.cpython-313.pyc": "85f370e8a72f6ea2c9fb8cef690391016a7976ececc4a21c195b639fb8db5529",
+  "milestones/phase38/nginx.conf": "4e527871ce8b4682e3d505d34cdebdf4de9119d9ca077c5fe38d62faffad8a3c",
+  "milestones/phase38/phase38_gate.py": "ce9ccfcf9e1d7b646b4313b640934348ab0458aba3f942afdbde54aea4d3ad5f"
+}

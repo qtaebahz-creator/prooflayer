@@ -1,0 +1,81 @@
+# PHASE21 DISPOSABLE ONLY. PostgreSQL uses tmpfs; no named volumes or database host ports.
+services:
+  postgres:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_USER: phase21_admin
+      POSTGRES_PASSWORD: ${PROOFLAYER_P21_ADMIN_PASSWORD:?random disposable admin password required}
+      POSTGRES_DB: prooflayer_phase21_disposable
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ../migrations/0001_foundation.sql:/docker-entrypoint-initdb.d/001_foundation.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phase21_admin -d prooflayer_phase21_disposable"]
+      interval: 2s
+      timeout: 3s
+      retries: 25
+    networks: [isolated]
+    security_opt: ["no-new-privileges:true"]
+  seed:
+    build:
+      context: ..
+      dockerfile: milestones/phase23/Dockerfile.backend
+    image: prooflayer-phase23-backend:local
+    working_dir: /work
+    command: ["python", "scripts/phase21_seed.py"]
+    environment:
+      PYTHONPATH: /work/src
+      PROOFLAYER_P21_ADMIN_PASSWORD: ${PROOFLAYER_P21_ADMIN_PASSWORD:?required}
+      PROOFLAYER_P21_APP_PASSWORD: ${PROOFLAYER_P21_APP_PASSWORD:?required}
+      PROOFLAYER_P21_TENANT_A_PASSWORD: ${PROOFLAYER_P21_TENANT_A_PASSWORD:?required}
+      PROOFLAYER_P21_TENANT_B_PASSWORD: ${PROOFLAYER_P21_TENANT_B_PASSWORD:?required}
+    volumes:
+      - ../src:/work/src:ro
+      - ../scripts/phase21_seed.py:/work/scripts/phase21_seed.py:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [isolated]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    security_opt: ["no-new-privileges:true"]
+  backend:
+    build:
+      context: ..
+      dockerfile: milestones/phase23/Dockerfile.backend
+    image: prooflayer-phase23-backend:local
+    working_dir: /work
+    command: ["python", "-m", "prooflayer.phase21_postgres_backend"]
+    environment:
+      PYTHONPATH: /work/src
+      DATABASE_URL: postgresql://phase21_app:${PROOFLAYER_P21_APP_PASSWORD:?required}@postgres:5432/prooflayer_phase21_disposable?connect_timeout=2
+      PROOFLAYER_P21_ORIGIN: https://localhost:18443
+    volumes:
+      - ../src:/work/src:ro
+    depends_on:
+      seed: {condition: service_completed_successfully}
+    expose: ["8090"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/livez', timeout=4).close()"]
+      interval: 5s
+      timeout: 6s
+      retries: 2
+      start_period: 10s
+    networks: [isolated]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m"]
+    security_opt: ["no-new-privileges:true"]
+  proxy:
+    image: caddy:2.10.2-alpine
+    depends_on: [backend]
+    ports: ["127.0.0.1:18443:8443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${PROOFLAYER_P21_CERT_DIR:?temporary certificate path required}:/etc/caddy/certs:ro
+    networks: [isolated, ingress]
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m", "/config:rw,noexec,nosuid,size=16m", "/data:rw,noexec,nosuid,size=16m"]
+    security_opt: ["no-new-privileges:true"]
+networks:
+  isolated: {internal: true}
+  ingress: {driver: bridge}
