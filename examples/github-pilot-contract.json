@@ -19,6 +19,7 @@
   "permissions": {
     "allowedTools": [
       "github.read_issue",
+      "github.read_file",
       "github.create_branch",
       "github.write_file",
       "github.create_pull_request",

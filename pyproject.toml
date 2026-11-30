@@ -9,7 +9,7 @@ description = "ProofLayer local execution contracts with a multi-tenant SaaS fou
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
-authors = [{ name = "ProofLayer contributors" }]
+authors = [{ name = "Qutaiba Qasem Azqiba" }]
 dependencies = ["cryptography>=42"]
 
 [project.optional-dependencies]

@@ -4,7 +4,7 @@ from fnmatch import fnmatchcase
 from typing import Any
 
 from .gateway import ProofLayerGateway
-from .github import GitHubClient
+from .github import GitHubAPIError, GitHubClient
 
 
 DEFAULT_PROTECTED_PATTERNS = (
@@ -58,29 +58,7 @@ class GitHubEvidenceCollector:
             evidence=pr_evidence,
         )
 
-        checks = self.client.get_check_runs(repository, head_sha)
-        check_runs = checks.get("check_runs", [])
-        if not isinstance(check_runs, list):
-            raise ValueError("GitHub check-runs response is invalid")
-        accepted_conclusions = {"success", "neutral", "skipped"}
-        ci_verified = bool(check_runs) and all(
-            run.get("status") == "completed" and run.get("conclusion") in accepted_conclusions
-            for run in check_runs
-        )
-        ci_evidence = {
-            "repository": repository,
-            "headSha": head_sha,
-            "totalCount": checks.get("total_count", len(check_runs)),
-            "runs": [
-                {
-                    "id": run.get("id"),
-                    "name": run.get("name"),
-                    "status": run.get("status"),
-                    "conclusion": run.get("conclusion"),
-                }
-                for run in check_runs
-            ],
-        }
+        ci_verified, ci_evidence = self._ci_evidence(repository, head_sha)
         ci_record = self.gateway.record_evidence(
             contract_id,
             criterion_id="ci_tests_passed",
@@ -128,3 +106,77 @@ class GitHubEvidenceCollector:
             },
         }
 
+
+
+    def _ci_evidence(self, repository: str, head_sha: str) -> tuple[bool, dict[str, Any]]:
+        """CI result for the pull-request head, read from GitHub, never from the agent.
+
+        Check runs are the primary source. Fine-grained personal access tokens
+        cannot be granted the Checks permission, so when GitHub refuses that
+        endpoint the GitHub Actions workflow runs for the same commit are used,
+        and the evidence names which source was used.
+        """
+        accepted_conclusions = {"success", "neutral", "skipped"}
+        try:
+            checks = self.client.get_check_runs(repository, head_sha)
+        except GitHubAPIError as exc:
+            if exc.status not in {401, 403, 404}:
+                raise
+            return self._workflow_run_evidence(repository, head_sha, accepted_conclusions, exc.status)
+        check_runs = checks.get("check_runs", [])
+        if not isinstance(check_runs, list):
+            raise ValueError("GitHub check-runs response is invalid")
+        verified = bool(check_runs) and all(
+            run.get("status") == "completed" and run.get("conclusion") in accepted_conclusions
+            for run in check_runs
+        )
+        return verified, {
+            "repository": repository,
+            "headSha": head_sha,
+            "source": "github.check_runs",
+            "totalCount": checks.get("total_count", len(check_runs)),
+            "runs": [
+                {
+                    "id": run.get("id"),
+                    "name": run.get("name"),
+                    "status": run.get("status"),
+                    "conclusion": run.get("conclusion"),
+                }
+                for run in check_runs
+            ],
+        }
+
+    def _workflow_run_evidence(
+        self,
+        repository: str,
+        head_sha: str,
+        accepted_conclusions: set[str],
+        check_runs_status: int,
+    ) -> tuple[bool, dict[str, Any]]:
+        response = self.client.get_workflow_runs(repository, head_sha)
+        runs = response.get("workflow_runs", [])
+        if not isinstance(runs, list):
+            raise ValueError("GitHub workflow-runs response is invalid")
+        # Only runs that GitHub reports for exactly this commit count.
+        runs = [run for run in runs if run.get("head_sha") == head_sha]
+        verified = bool(runs) and all(
+            run.get("status") == "completed" and run.get("conclusion") in accepted_conclusions
+            for run in runs
+        )
+        return verified, {
+            "repository": repository,
+            "headSha": head_sha,
+            "source": "github.actions.workflow_runs",
+            "checkRunsUnavailable": check_runs_status,
+            "totalCount": len(runs),
+            "runs": [
+                {
+                    "id": run.get("id"),
+                    "name": run.get("name"),
+                    "event": run.get("event"),
+                    "status": run.get("status"),
+                    "conclusion": run.get("conclusion"),
+                }
+                for run in runs
+            ],
+        }

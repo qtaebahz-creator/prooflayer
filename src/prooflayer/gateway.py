@@ -13,6 +13,7 @@ from .models import ContractStatus, Decision, ExecutionContract, iso_now, utc_no
 from .policy import (
     allowlist_is_within,
     approval_rule,
+    charged_cost,
     is_allowed,
     is_denied,
     is_simulation_only,
@@ -735,7 +736,8 @@ class ProofLayerGateway:
             if aggregate["toolCalls"] + 1 > runtime.contract.maximum_tool_calls:
                 decision = self._decision(runtime, action, Decision.DENY, "tool_call_limit_exceeded")
                 return self._remember(runtime, idempotency_key, decision)
-            if aggregate["costUsd"] + float(estimated_cost_usd) > runtime.contract.maximum_cost_usd:
+            cost_usd, cost_source = charged_cost(runtime.contract, action, estimated_cost_usd)
+            if aggregate["costUsd"] + cost_usd > runtime.contract.maximum_cost_usd:
                 decision = self._decision(runtime, action, Decision.DENY, "cost_limit_exceeded")
                 return self._remember(runtime, idempotency_key, decision)
 
@@ -761,10 +763,13 @@ class ProofLayerGateway:
                 return self._remember(runtime, idempotency_key, decision)
 
             runtime.tool_calls += 1
-            runtime.cost_usd = round(runtime.cost_usd + float(estimated_cost_usd), 8)
+            runtime.cost_usd = round(runtime.cost_usd + cost_usd, 8)
             if approval and approval["mode"] == "every_time":
                 approval["used"] = True
             decision = self._decision(runtime, action, Decision.ALLOW, "contract_allows_action")
+            if runtime.contract.tool_prices_usd or runtime.contract.default_tool_price_usd is not None:
+                decision["chargedCostUsd"] = cost_usd
+                decision["costSource"] = cost_source
             decision["authorizationId"] = f"auth_{uuid.uuid4().hex}"
             decision["expiresAt"] = (utc_now() + timedelta(seconds=60)).isoformat().replace("+00:00", "Z")
             runtime.issued_authorizations[decision["authorizationId"]] = {
@@ -782,6 +787,11 @@ class ProofLayerGateway:
                     "authorizationId": decision["authorizationId"],
                     "argumentsHash": sha256_json(arguments or {}),
                     "estimatedCostUsd": float(estimated_cost_usd),
+                    **(
+                        {"chargedCostUsd": cost_usd, "costSource": cost_source}
+                        if runtime.contract.tool_prices_usd or runtime.contract.default_tool_price_usd is not None
+                        else {}
+                    ),
                     "idempotencyKeyHash": sha256_json(idempotency_key) if idempotency_key else None,
                 },
             )

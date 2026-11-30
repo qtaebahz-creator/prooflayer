@@ -156,6 +156,21 @@ class GitHubClient:
             expected={204},
         )
 
+    def read_file(self, repository: str, *, path: str, ref: str) -> dict[str, Any]:
+        """Read one UTF-8 text file and its blob SHA (needed to update it)."""
+        encoded_path = quote(path.lstrip("/"), safe="/")
+        value = self._request(
+            "GET",
+            f"{_repo_path(repository)}/contents/{encoded_path}?ref={quote(ref, safe='')}",
+        )
+        if value.get("type") != "file" or value.get("encoding") != "base64":
+            raise GitHubAPIError(422, "path is not a base64-encoded file")
+        try:
+            content = base64.b64decode(str(value.get("content", ""))).decode("utf-8")
+        except (ValueError, UnicodeDecodeError) as exc:
+            raise GitHubAPIError(422, "file is not valid UTF-8 text") from exc
+        return {"path": value.get("path"), "ref": ref, "sha": value.get("sha"), "content": content}
+
     def write_file(
         self,
         repository: str,
@@ -216,6 +231,13 @@ class GitHubClient:
         return self._request(
             "GET",
             f"{_repo_path(repository)}/commits/{quote(ref, safe='')}/check-runs?filter=latest&per_page=100",
+        )
+
+    def get_workflow_runs(self, repository: str, head_sha: str) -> dict[str, Any]:
+        """GitHub Actions runs for one commit (readable with fine-grained 'Actions: read')."""
+        return self._request(
+            "GET",
+            f"{_repo_path(repository)}/actions/runs?head_sha={quote(head_sha, safe='')}&per_page=100",
         )
 
     def get_authenticated_user(self) -> dict[str, Any]:

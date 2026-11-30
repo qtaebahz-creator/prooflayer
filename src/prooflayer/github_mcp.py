@@ -10,6 +10,13 @@ from .github import GitHubAPIError, GitHubClient
 from .mcp import MCP_VERSION
 
 
+SERVER_INSTRUCTIONS = (
+    "Every call goes through a ProofLayer execution contract. Calls outside the "
+    "contract are denied before they reach GitHub. Some calls need a human "
+    "approval first: when a result says input is required, stop and wait for the "
+    "human to approve in ProofLayer, then retry the same call."
+)
+
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "github.read_issue",
@@ -35,6 +42,20 @@ TOOLS: list[dict[str, Any]] = [
                 "fromBranch": {"type": "string", "default": "main"},
             },
             "required": ["repository", "branch"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "github.read_file",
+        "description": "Read a UTF-8 text file from a branch. Returns its content and the sha needed by github.write_file.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "repository": {"type": "string", "description": "owner/name"},
+                "path": {"type": "string"},
+                "ref": {"type": "string", "default": "main"},
+            },
+            "required": ["repository", "path"],
             "additionalProperties": False,
         },
     },
@@ -129,13 +150,26 @@ class GitHubMCPService:
             self._validate(payload, normalized)
             method = payload["method"]
             if method == "server/discover":
+                # MCP 2026-07-28 DiscoverResult. Found with Claude Code (Phase 227):
+                # a result without supportedVersions is rejected and the server
+                # is reported as failed.
                 return HTTPStatus.OK.value, {
                     "jsonrpc": "2.0",
                     "id": request_id,
                     "result": {
+                        "resultType": "complete",
+                        "supportedVersions": [MCP_VERSION],
+                        "capabilities": {"tools": {}},
+                        "_meta": {
+                            "io.modelcontextprotocol/serverInfo": {
+                                "name": "prooflayer-github",
+                                "version": "0.3.1-alpha.1",
+                            }
+                        },
+                        "instructions": SERVER_INSTRUCTIONS,
+                        # Kept for clients written against the earlier draft shape.
                         "protocolVersion": MCP_VERSION,
                         "serverInfo": {"name": "prooflayer-github", "version": "0.3.1-alpha.1"},
-                        "capabilities": {"tools": {}},
                     },
                 }
             if method == "tools/list":
@@ -145,7 +179,9 @@ class GitHubMCPService:
                     "result": {
                         "tools": TOOLS,
                         "ttlMs": 300000,
-                        "cacheScope": "global",
+                        # MCP 2026-07-28 allows only "public" or "private" (Phase 227,
+                        # found when Claude Code rejected "global").
+                        "cacheScope": "private",
                     },
                 }
             if method != "tools/call":
@@ -193,6 +229,12 @@ class GitHubMCPService:
                 repository,
                 _required_string(arguments, "branch"),
                 str(arguments.get("fromBranch", "main")),
+            )
+        if name == "github.read_file":
+            return self.client.read_file(
+                repository,
+                path=_required_string(arguments, "path"),
+                ref=str(arguments.get("ref", "main")),
             )
         if name == "github.write_file":
             return self.client.write_file(

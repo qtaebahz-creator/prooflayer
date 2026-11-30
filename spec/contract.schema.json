@@ -78,7 +78,18 @@
         "maximumToolCalls": { "type": "integer", "minimum": 1 },
         "maximumDelegationDepth": { "type": "integer", "minimum": 0, "default": 0 },
         "maximumRecoveryCostUsd": { "type": "number", "minimum": 0, "default": 0 },
-        "maximumRecoveryToolCalls": { "type": "integer", "minimum": 0, "default": 0 }
+        "maximumRecoveryToolCalls": { "type": "integer", "minimum": 0, "default": 0 },
+        "toolPricesUsd": {
+          "type": "object",
+          "description": "Price per call declared by the contract issuer, keyed by tool name or wildcard pattern. The gateway charges max(agent estimate, declared price); an exact name wins, otherwise the highest matching pattern price.",
+          "additionalProperties": { "type": "number", "minimum": 0 },
+          "default": {}
+        },
+        "defaultToolPriceUsd": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Price per call for tools that have no entry in toolPricesUsd."
+        }
       }
     },
     "successCriteria": {

@@ -146,19 +146,7 @@ class MCPProxy:
                     "id": request_id,
                     "result": {
                         "resultType": "input_required",
-                        "inputRequests": {
-                            "approval": {
-                                "type": "elicitation",
-                                "message": f"Human approval is required for {action}",
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "approved": {"type": "boolean", "const": True}
-                                    },
-                                    "required": ["approved"],
-                                },
-                            }
-                        },
+                        **self._approval_input_requests(action, meta),
                         "requestState": state,
                         "_meta": {
                             "org.prooflayer/decision": decision,
@@ -192,6 +180,47 @@ class MCPProxy:
         except ConnectionError as exc:
             return self._error(request_id, -32050, str(exc))
 
+    @staticmethod
+    def _approval_input_requests(action: str, meta: Any) -> dict[str, Any]:
+        """MCP 2026-07-28 MRTR elicitation for a pending human approval.
+
+        Phase 227: the earlier shape was not a valid ElicitRequest. Accepting the
+        form in the agent grants nothing: it only tells the client to retry, and
+        ProofLayer decides again from its own approval record. The elicitation is
+        sent only to clients that declare form elicitation, as the spec requires.
+        """
+        capabilities = {}
+        if isinstance(meta, dict):
+            capabilities = meta.get("io.modelcontextprotocol/clientCapabilities") or {}
+        elicitation = capabilities.get("elicitation") if isinstance(capabilities, dict) else None
+        if not isinstance(elicitation, dict) or (elicitation and "form" not in elicitation):
+            return {}
+        return {
+            "inputRequests": {
+                "prooflayer_approval": {
+                    "method": "elicitation/create",
+                    "params": {
+                        "mode": "form",
+                        "message": (
+                            f"ProofLayer: a human must approve {action} before it can run. "
+                            "Approve it in ProofLayer first, then accept here to retry. "
+                            "Accepting here does not approve anything by itself."
+                        ),
+                        "requestedSchema": {
+                            "type": "object",
+                            "properties": {
+                                "retry": {
+                                    "type": "boolean",
+                                    "title": "I approved it in ProofLayer - retry now",
+                                    "default": True,
+                                }
+                            },
+                        },
+                    },
+                }
+            }
+        }
+
     def _pilot_scope_reason(self, contract_id: str, action: str, args: Any) -> str | None:
         """Fail-closed single-repository README pilot policy; no GitHub request is sent on denial."""
         if not isinstance(args, dict):
@@ -215,6 +244,10 @@ class MCPProxy:
         elif action == "github.create_branch":
             if args.get("fromBranch", "main") != "main" or not scoped_branch(args.get("branch")):
                 return "pilot_branch_not_permitted"
+        elif action == "github.read_file":
+            ref = args.get("ref", "main")
+            if args.get("path") != "README.md" or not (ref == "main" or scoped_branch(ref)):
+                return "pilot_read_scope_denied"
         elif action == "github.write_file":
             if args.get("path") != "README.md" or not scoped_branch(args.get("branch")):
                 return "pilot_write_scope_denied"

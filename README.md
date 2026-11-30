@@ -66,14 +66,44 @@ When CI passes, the pull request exists unmerged and protected files are untouch
 **fulfilled** and a signed receipt records each criterion with an evidence hash and its source,
 the tool calls and cost used, and the root hash of the event ledger.
 
+## Tested with a real agent
+
+On 29 November 2026 (UTC) ProofLayer governed a real AI coding agent (Claude Code 2.1.332) fixing a real
+issue in a disposable private GitHub repository. The agent was started **with no local tools at all**,
+so the only way it could touch GitHub was through ProofLayer's MCP proxy, and only ProofLayer held the
+GitHub token.
+
+| Step | What the signed ledger recorded |
+|---|---|
+| Read the issue, read `README.md`, create a branch, write the fix | 4 calls **allowed**, each charged the price the contract sets |
+| Open the pull request | **held** — `human_approval_required` |
+| The repository owner approves, about four minutes later | approval recorded |
+| The agent retries | **allowed**; draft pull request created, never merged |
+| Close the contract | ProofLayer asked **GitHub itself**: the pull request is open and unmerged, CI passed, protected files untouched — 3/3 |
+| Verify the receipt offline | **PASS, 28/28 checks** against a pinned trust anchor |
+
+Total cost: **$0.55** of a $2.00 budget. One detail made the point better than any demo: asked afterwards,
+the agent said ProofLayer *never asked for approval*. Its client had handled the pause with the human,
+so the model never saw it. The signed ledger shows the hold, the approval and the retry, with timestamps.
+**Don't trust the agent's story about itself; check the record.**
+
+The pilot also found six real problems that no simulated demo had shown, all fixed with tests: budgets
+ignored by agents that report no cost, a missing file-read tool, CI evidence unreadable with personal
+access tokens, and three places where the MCP server did not yet match the 2026-07-28 specification.
+Details and the exact steps to repeat it: [`PHASE227_README.md`](docs/history/PHASE227_README.md).
+
+Scope, honestly: one agent, one repository, one small task, with the pilot policy limited to `README.md`.
+It is a first real proof, not a production track record.
+
 ## Quick start
 
 Python 3.11 or newer. No external services needed for the core.
 
 ```bash
 git clone <this repository> && cd <repository>
-export PYTHONPATH=src            # Windows: set PYTHONPATH=src
+python -m pip install -e .                                    # installs the one dependency: cryptography
 
+python scripts/demo_walkthrough.py                            # the two-minute demo shown above
 python -m prooflayer validate examples/coding-contract.json   # check a contract
 python -m prooflayer demo examples/coding-contract.json       # full lifecycle → signed receipt
 python scripts/phase222_integration.py                        # 56 end-to-end checks over HTTP
@@ -120,6 +150,7 @@ verifiable record that the task was completed within its limits. It can sit behi
 ProofLayer is a **reference implementation and pilot candidate. It is not a production authorization
 service.**
 
+- Exercised end to end with one real agent on one disposable repository (see above); not yet used by a team.
 - About 2,600 automated tests. Twelve gate tests (`test_phase34_*`) need vulnerability-scan reports
   generated on the operator's machine; in a fresh clone they are skipped with an explanation.
 - The Control Center uses a single shared admin token, not per-user identity. One trusted operator per
@@ -148,7 +179,9 @@ Please report vulnerabilities privately as described in [`SECURITY.md`](SECURITY
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](LICENSE). See also [`NOTICE`](NOTICE).
+
+Built by **Qutaiba Qasem Azqiba**.
 
 ---
 
@@ -163,5 +196,7 @@ Please report vulnerabilities privately as described in [`SECURITY.md`](SECURITY
 - **كل عملية** يحاولها الوكيل تمرّ عبر ProofLayer: تُسمح، أو تُمنع، أو تنتظر موافقة.
 - **الأدلة** تأتي من أنظمة مستقلة عن الوكيل، مثل نتائج CI وحالة GitHub.
 - **لا يُغلق العمل** إلا عند تحقق كل الشروط، ثم يصدر إيصال موقّع بـ Ed25519 وحزمة أدلة، مع سجل أحداث مقاوم للعبث وشاهد يكشف حذف الأحداث.
+
+**جُرّب مع وكيل حقيقي:** في 29 نوفمبر 2026 (UTC) عمل Claude Code عبر ProofLayer على مستودع GitHub تجريبي: أصلح خطأً في README، وانتظر موافقة صاحب المستودع قبل فتح طلب الدمج، ثم أُغلق العقد بأدلة من GitHub نفسه، ونجح التحقق من الإيصال بدون إنترنت (28/28).
 
 **الحالة:** نسخة مرجعية مرشّحة للتجربة، **وليست جاهزة للإنتاج**. الترخيص Apache-2.0.

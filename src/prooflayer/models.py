@@ -75,6 +75,8 @@ class ExecutionContract:
     delegated_by: str | None
     recovery_strategy: str
     recovery_actions: tuple[RecoveryAction, ...]
+    tool_prices_usd: tuple[tuple[str, float], ...] = ()
+    default_tool_price_usd: float | None = None
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "ExecutionContract":
@@ -126,6 +128,7 @@ class ExecutionContract:
         if not isinstance(max_depth, int) or isinstance(max_depth, bool) or max_depth < 0:
             raise ContractError("constraints.maximumDelegationDepth must be a non-negative integer")
         deadline = _parse_datetime(constraints.get("deadline"))
+        tool_prices, default_tool_price = _parse_tool_prices(constraints)
 
         raw_criteria = value["successCriteria"]
         if not isinstance(raw_criteria, list) or not raw_criteria:
@@ -262,6 +265,8 @@ class ExecutionContract:
             delegated_by=delegated_by,
             recovery_strategy=str(recovery["strategy"]),
             recovery_actions=tuple(recovery_actions),
+            tool_prices_usd=tool_prices,
+            default_tool_price_usd=default_tool_price,
         )
 
     def criterion(self, criterion_id: str) -> SuccessCriterion:
@@ -299,3 +304,34 @@ def _parse_datetime(value: Any) -> datetime | None:
     if parsed.tzinfo is None:
         raise ContractError("constraints.deadline must include a timezone")
     return parsed.astimezone(timezone.utc)
+
+
+def _parse_tool_prices(constraints: dict[str, Any]) -> tuple[tuple[tuple[str, float], ...], float | None]:
+    """Contract-declared prices per tool (Phase 227).
+
+    The price an agent reports for its own call cannot be trusted: a real MCP
+    client such as Claude Code sends no cost at all. The human who writes the
+    contract therefore declares what each tool costs, and the gateway charges
+    at least that price.
+    """
+    raw_prices = constraints.get("toolPricesUsd", {})
+    if not isinstance(raw_prices, dict):
+        raise ContractError("constraints.toolPricesUsd must be an object")
+    prices: list[tuple[str, float]] = []
+    for pattern, price in raw_prices.items():
+        if not isinstance(pattern, str) or not pattern.strip():
+            raise ContractError("constraints.toolPricesUsd keys must be non-empty strings")
+        if not isinstance(price, (int, float)) or isinstance(price, bool) or price < 0 or price != price:
+            raise ContractError(f"constraints.toolPricesUsd[{pattern!r}] must be a non-negative number")
+        prices.append((pattern, float(price)))
+    default_price = constraints.get("defaultToolPriceUsd")
+    if default_price is not None:
+        if (
+            not isinstance(default_price, (int, float))
+            or isinstance(default_price, bool)
+            or default_price < 0
+            or default_price != default_price
+        ):
+            raise ContractError("constraints.defaultToolPriceUsd must be a non-negative number")
+        default_price = float(default_price)
+    return tuple(prices), default_price

@@ -13,6 +13,7 @@ The working folder is never modified. The copy:
 Usage (Python 3.10+):
     python scripts/export_public_copy.py <working-folder> <new-empty-folder> --milestones \\
         --redact-path "C:\\Users\\<you>" --forbid "<your name>" --forbid "<your GitHub user>"
+        [--author "<your full name>"]   # allowed only in NOTICE, pyproject.toml and README.md
 """
 from __future__ import annotations
 
@@ -45,6 +46,8 @@ HISTORY_ROOT_FILE = re.compile(
 MILESTONE_DIR = re.compile(r"^(phase\d+[a-z0-9-]*|REPORTS)$")
 TEXT_SUFFIXES = {".py", ".md", ".txt", ".json", ".yml", ".yaml", ".toml", ".ps1", ".sh", ".cfg", ".ini",
                  ".sql", ".service", ".timer", ".template", ".conf", ".caddyfile", ""}
+# Files where --author may appear verbatim. Anywhere else a --forbid word still stops the export.
+AUTHOR_FILES = {"NOTICE", "pyproject.toml", "README.md"}
 FORBIDDEN = [
     ("private key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{40,}")),
     ("token", re.compile(r"ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|gh[osu]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}|xox[baprs]-[A-Za-z0-9-]{10,}")),
@@ -122,6 +125,10 @@ def rewrite_paths(text: str, milestone_names: list[str], history_names: set[str]
     def history(m: re.Match) -> str:
         return m.group(1) + m.group(2) + ("docs/history/" if m.group(3) in history_names else "") + m.group(3)
     text = re.sub(r"(ROOT\s*/\s*)(['\"])([A-Za-z0-9_.-]+)", history, text)
+    # Markdown links to a root history file:  [x](docs/history/PHASE227_README.md)  ->  [x](docs/history/PHASE227_README.md)
+    text = re.sub(r"(\]\()([A-Za-z0-9_.-]+)(\))",
+                  lambda m: m.group(1) + ("docs/history/" if m.group(2) in history_names else "") + m.group(2) + m.group(3),
+                  text)
     if not milestone_names:
         return text
     names = "|".join(re.escape(n) for n in sorted(milestone_names, key=len, reverse=True))
@@ -208,6 +215,8 @@ def main() -> int:
                         help="a local profile path to replace with %%USERPROFILE%% (repeatable)")
     parser.add_argument("--forbid", action="append", default=[],
                         help="a word that must not appear anywhere in the copy, e.g. your name (repeatable)")
+    parser.add_argument("--author", default=None,
+                        help="the author's name exactly as published; allowed only in " + ", ".join(sorted(AUTHOR_FILES)))
     args = parser.parse_args()
     src = Path(args.source).resolve()
     dst = Path(args.destination).resolve()
@@ -245,8 +254,12 @@ def main() -> int:
                     python=path.suffix == ".py",
                     root_depth=(len(rel.parts) - 1) if moved and path.suffix == ".py" else None,
                 )
+            scanned = text
+            if args.author and target_rel.as_posix() in AUTHOR_FILES:
+                # The published author line is the only place the name may appear.
+                scanned = text.replace(args.author, "")
             for label, pattern in forbidden:
-                if pattern.search(text):
+                if pattern.search(scanned):
                     problems.append(f"{label}: {target_rel.as_posix()}")
             data = text.encode("utf-8")
         else:
