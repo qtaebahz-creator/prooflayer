@@ -47,7 +47,7 @@ MILESTONE_DIR = re.compile(r"^(phase\d+[a-z0-9-]*|REPORTS)$")
 TEXT_SUFFIXES = {".py", ".md", ".txt", ".json", ".yml", ".yaml", ".toml", ".ps1", ".sh", ".cfg", ".ini",
                  ".sql", ".service", ".timer", ".template", ".conf", ".caddyfile", ""}
 # Files where --author may appear verbatim. Anywhere else a --forbid word still stops the export.
-AUTHOR_FILES = {"NOTICE", "pyproject.toml", "README.md"}
+AUTHOR_FILES = {"NOTICE", "pyproject.toml", "README.md", "docs/index.html"}
 FORBIDDEN = [
     ("private key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----\r?\n[A-Za-z0-9+/=]{40,}")),
     ("token", re.compile(r"ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|gh[osu]_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}|xox[baprs]-[A-Za-z0-9-]{10,}")),
@@ -217,8 +217,18 @@ def main() -> int:
                         help="a word that must not appear anywhere in the copy, e.g. your name (repeatable)")
     parser.add_argument("--author", default=None,
                         help="the author's name exactly as published; allowed only in " + ", ".join(sorted(AUTHOR_FILES)))
+    parser.add_argument("--allow-phrase", action="append", default=[],
+                        help="an exact public phrase (e.g. the repository URL) allowed only in the author files")
     args = parser.parse_args()
     src = Path(args.source).resolve()
+
+    def author_view(rel_posix: str, text: str) -> str:
+        """Text to scan: in the author files, the published name and allowed phrases are removed first."""
+        if rel_posix not in AUTHOR_FILES:
+            return text
+        for phrase in ([args.author] if args.author else []) + args.allow_phrase:
+            text = text.replace(phrase, "")
+        return text
     dst = Path(args.destination).resolve()
     if not (src / "pyproject.toml").is_file() or not (src / "src" / "prooflayer").is_dir():
         sys.exit("source does not look like the ProofLayer working folder")
@@ -254,17 +264,15 @@ def main() -> int:
                     python=path.suffix == ".py",
                     root_depth=(len(rel.parts) - 1) if moved and path.suffix == ".py" else None,
                 )
-            scanned = text
-            if args.author and target_rel.as_posix() in AUTHOR_FILES:
-                # The published author line is the only place the name may appear.
-                scanned = text.replace(args.author, "")
+            # The published author line (and allowed public phrases) may appear only in the author files.
+            scanned = author_view(target_rel.as_posix(), text)
             for label, pattern in forbidden:
                 if pattern.search(scanned):
                     problems.append(f"{label}: {target_rel.as_posix()}")
             data = text.encode("utf-8")
         else:
             for label, pattern in forbidden[2:]:
-                if pattern.search(data.decode("latin-1")):
+                if pattern.search(author_view(target_rel.as_posix(), data.decode("latin-1"))):
                     problems.append(f"{label} (binary): {target_rel.as_posix()}")
         out = dst / target_rel
         out.parent.mkdir(parents=True, exist_ok=True)

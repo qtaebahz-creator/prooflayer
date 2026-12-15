@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofLayer — prove what an AI agent actually did</title>
+<meta name="description" content="ProofLayer gives AI agent work a signed receipt that anyone can verify offline. Open source, Apache-2.0.">
+<meta property="og:title" content="ProofLayer — prove what an AI agent actually did">
+<meta property="og:description" content="A contract before the agent starts, evidence from GitHub and CI instead of the agent, and a signed receipt anyone can verify offline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #17233b;        /* body text, deep slate */
+    --ink-soft: #4a5672;   /* secondary text */
+    --ground: #e6ebef;     /* page, cool grey-blue */
+    --paper: #ffffff;      /* the receipt */
+    --seal: #0b6b57;       /* verified, ProofLayer green */
+    --held: #a8650f;       /* waiting for a human */
+    --deny: #b42318;       /* refused or tampered */
+    --rule: #c9d2da;
+    --sans: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 18px/1.6 var(--sans);
+  }
+  a { color: var(--seal); text-underline-offset: 3px; }
+  a:focus-visible, .btn:focus-visible { outline: 3px solid var(--seal); outline-offset: 3px; border-radius: 6px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* top bar */
+  .bar { display: flex; justify-content: space-between; align-items: center; padding-top: 22px; padding-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .mark { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--seal); display: grid; place-items: center; }
+  .mark::after { content: ""; width: 12px; height: 7px; border-left: 2.5px solid var(--seal); border-bottom: 2.5px solid var(--seal); transform: rotate(-45deg) translate(1px, -1px); }
+  .bar nav a { color: var(--ink-soft); text-decoration: none; margin-left: 22px; font-weight: 500; font-size: 16px; }
+  .bar nav a:hover { color: var(--ink); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; padding-top: 48px; padding-bottom: 88px; }
+  h1 { font-size: clamp(40px, 5.6vw, 66px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; margin: 0 0 22px; }
+  .lede { font-size: 21px; line-height: 1.5; color: var(--ink-soft); max-width: 34em; margin: 0 0 30px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 13px 22px; border-radius: 8px; font-weight: 700; font-size: 16px; text-decoration: none; }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: #0e1729; }
+  .btn.quiet { color: var(--ink); border: 2px solid var(--ink); }
+  .btn.quiet:hover { background: var(--paper); }
+  .note { margin-top: 18px; font-size: 15px; color: var(--ink-soft); }
+
+  /* the receipt: the one bold thing on the page */
+  .receipt {
+    background: var(--paper);
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.55;
+    padding: 28px 26px 34px;
+    box-shadow: 0 1px 0 var(--rule), 0 24px 48px -28px rgba(23, 35, 59, 0.45);
+    position: relative;
+    max-width: 460px;
+    justify-self: end;
+    width: 100%;
+    /* perforated bottom edge */
+    -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x;
+            mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x;
+  }
+  .receipt h2 { font-family: var(--sans); font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .receipt .sub { color: var(--ink-soft); margin: 2px 0 14px; }
+  .receipt hr { border: 0; border-top: 1.5px dashed var(--rule); margin: 12px 0; }
+  .line { display: grid; grid-template-columns: 4.3em 1fr auto; gap: 10px; }
+  .line .t { color: var(--ink-soft); }
+  .line .r { font-weight: 600; }
+  .ok { color: var(--seal); }
+  .wait { color: var(--held); }
+  .no { color: var(--deny); }
+  .total { display: flex; justify-content: space-between; font-weight: 600; }
+  .stamp {
+    margin-top: 16px; display: inline-block; padding: 6px 12px;
+    border: 2.5px solid var(--seal); color: var(--seal); border-radius: 6px;
+    font-family: var(--sans); font-weight: 800; font-size: 15px; transform: rotate(-3deg);
+  }
+  .print .line, .print .total, .print hr, .print .stamp { opacity: 0; animation: print 0.35s ease-out forwards; }
+  @keyframes print { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .print .line, .print .total, .print hr, .print .stamp { animation: none; opacity: 1; }
+  }
+
+  /* sections */
+  section { padding: 84px 0; }
+  section + section { border-top: 1px solid var(--rule); }
+  h3 { font-size: clamp(28px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 16px; font-weight: 800; max-width: 22em; }
+  .intro { color: var(--ink-soft); max-width: 38em; margin: 0 0 40px; font-size: 19px; }
+
+  /* how it works: a real sequence, so it is numbered */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; counter-reset: s; }
+  .steps li { counter-increment: s; padding: 0 22px 0 0; position: relative; }
+  .steps li::before {
+    content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid var(--ink); font-weight: 800; font-size: 15px; margin-bottom: 16px; background: var(--ground); position: relative; z-index: 1;
+  }
+  .steps li::after { content: ""; position: absolute; top: 17px; left: 34px; right: 0; border-top: 2px solid var(--rule); }
+  .steps li:last-child::after { display: none; }
+  .steps h4 { margin: 0 0 6px; font-size: 19px; }
+  .steps p { margin: 0; color: var(--ink-soft); font-size: 16px; line-height: 1.55; }
+
+  /* real agent story */
+  .story { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .claim, .record { padding: 26px; border-radius: 10px; }
+  .claim { background: transparent; border: 2px dashed var(--rule); }
+  .record { background: var(--paper); }
+  .who { font-weight: 700; font-size: 15px; margin: 0 0 10px; }
+  .claim .who { color: var(--ink-soft); }
+  .record .who { color: var(--seal); }
+  .claim blockquote { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 500; }
+  .record ol { margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 14px; line-height: 1.9; }
+  .story-text p { margin: 0 0 16px; max-width: 34em; }
+
+  .demo img { width: 100%; height: auto; display: block; border-radius: 10px; background: #0c0c0c; }
+  .demo figcaption { color: var(--ink-soft); font-size: 15px; margin-top: 12px; }
+
+  .honest { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .honest h4 { margin: 0 0 10px; font-size: 19px; }
+  .honest ul { margin: 0; padding-left: 20px; color: var(--ink-soft); }
+  .honest li { margin-bottom: 8px; }
+
+  pre { background: var(--ink); color: #e9eef3; padding: 22px 24px; border-radius: 10px; overflow-x: auto; font: 15px/1.7 var(--mono); margin: 0 0 18px; }
+  pre .c { color: #9aa8bf; }
+
+  footer { padding: 40px 0 56px; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer strong { color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .hero, .story, .honest { grid-template-columns: 1fr; gap: 40px; }
+    .receipt { justify-self: start; }
+    .steps { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+    .steps li:nth-child(2)::after { display: none; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 17px; }
+    .bar nav a:not(:last-child) { display: none; }
+    .steps { grid-template-columns: 1fr; }
+    .steps li::after { display: none; }
+    section { padding: 64px 0; }
+  }
+</style>
+</head>
+<body>
+<header class="wrap bar">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>ProofLayer</a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#real-agent">Real agent test</a>
+    <a href="https://github.com/qtaebahz-creator/prooflayer">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <h1>Prove what an AI agent actually did.</h1>
+      <p class="lede">ProofLayer puts a contract between your agent and its tools. When the work is done, you get a signed receipt that anyone can check on their own laptop, offline, without trusting you or the agent.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/qtaebahz-creator/prooflayer">View the code on GitHub</a>
+        <a class="btn quiet" href="#real-agent">See the real agent test</a>
+      </div>
+      <p class="note">Open source, Apache-2.0. A pilot candidate, not production software yet.</p>
+    </div>
+
+    <div class="receipt print" role="img" aria-label="Receipt from the real agent run: four calls allowed, the pull request held until a human approved, evidence three of three, cost 55 cents, offline verification passed 28 of 28 checks.">
+      <h2>Receipt · sandbox issue #1</h2>
+      <p class="sub">Claude Code, governed by ProofLayer</p>
+      <hr style="animation-delay:.15s">
+      <div class="line" style="animation-delay:.3s"><span class="t">19:49:29</span><span>read_issue</span><span class="r ok">allowed</span></div>
+      <div class="line" style="animation-delay:.45s"><span class="t">19:49:33</span><span>read_file</span><span class="r ok">allowed</span></div>
+      <div class="line" style="animation-delay:.6s"><span class="t">19:49:39</span><span>create_branch</span><span class="r ok">allowed</span></div>
+      <div class="line" style="animation-delay:.75s"><span class="t">19:49:46</span><span>write_file</span><span class="r ok">allowed</span></div>
+      <div class="line" style="animation-delay:.95s"><span class="t">19:49:53</span><span>create_pull_request</span><span class="r wait">held</span></div>
+      <div class="line" style="animation-delay:1.25s"><span class="t">19:54:01</span><span>owner approves</span><span class="r ok">recorded</span></div>
+      <div class="line" style="animation-delay:1.45s"><span class="t">19:54:26</span><span>create_pull_request</span><span class="r ok">allowed</span></div>
+      <hr style="animation-delay:1.6s">
+      <div class="line" style="animation-delay:1.75s"><span class="t"></span><span>CI passed (from GitHub)</span><span class="r ok">verified</span></div>
+      <div class="line" style="animation-delay:1.85s"><span class="t"></span><span>PR open, not merged</span><span class="r ok">verified</span></div>
+      <div class="line" style="animation-delay:1.95s"><span class="t"></span><span>Protected files untouched</span><span class="r ok">verified</span></div>
+      <hr style="animation-delay:2.05s">
+      <div class="total" style="animation-delay:2.15s"><span>Charged</span><span>$0.55 of $2.00</span></div>
+      <div class="total" style="animation-delay:2.25s"><span>Offline check</span><span class="ok">28 / 28</span></div>
+      <span class="stamp" style="animation-delay:2.5s">Signed · Ed25519</span>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h3>Policing each call is half the job. ProofLayer proves the outcome.</h3>
+      <p class="intro">Most agent guardrails decide, call by call, whether a tool may run. That tells you the agent was never blocked. It doesn't tell you the job was finished, within budget, without touching what it shouldn't.</p>
+      <ol class="steps">
+        <li><h4>Write a contract</h4><p>Before the agent starts, a person sets the goal, the allowed and forbidden tools, the budget, and which steps need their approval.</p></li>
+        <li><h4>Every call goes through it</h4><p>Each tool call is allowed, refused, or held for a human. The agent holds no keys, so it cannot go around.</p></li>
+        <li><h4>Evidence comes from outside</h4><p>ProofLayer asks GitHub and CI whether the tests passed and the pull request exists. The agent's own report never counts.</p></li>
+        <li><h4>A receipt anyone can check</h4><p>The contract closes only when every criterion is met. The signed receipt and evidence bundle verify offline; change one byte and the check fails.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="real-agent">
+    <div class="wrap">
+      <h3>The agent said it was never asked. The record says otherwise.</h3>
+      <p class="intro">We ran Claude Code through ProofLayer on a disposable GitHub repository, with no local tools, to fix one typo and open a pull request.</p>
+      <div class="story">
+        <div class="story-text">
+          <p>The agent read the issue, created a branch and wrote the fix. When it asked to open the pull request, ProofLayer held it. The owner approved four minutes later, the agent retried, and a draft pull request appeared.</p>
+          <p>Asked afterwards, the agent reported that approval never came up. Its client had handled the pause with the human, so the model only saw the success. The ledger kept the whole story, with timestamps.</p>
+          <p>The run also found six real problems that a simulated demo never showed, all fixed with tests. <a href="https://github.com/qtaebahz-creator/prooflayer/blob/main/docs/history/PHASE227_README.md">Read the full pilot report</a>.</p>
+        </div>
+        <div>
+          <div class="claim">
+            <p class="who">What the agent said</p>
+            <blockquote>“ProofLayer never asked for human approval.”</blockquote>
+          </div>
+          <div class="record" style="margin-top:16px">
+            <p class="who">What the signed ledger shows</p>
+            <ol>
+              <li>19:49:53 <span class="wait">held</span> · approval requested</li>
+              <li>19:54:01 <span class="ok">approval recorded</span></li>
+              <li>19:54:26 <span class="ok">allowed</span> · pull request created</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h3>Watch it, including the tampering.</h3>
+      <p class="intro">The demo in the repository runs the real code in two minutes: a held pull request, a signed receipt, a budget edited from $5 to $500 and caught, and a deleted event refused at restart.</p>
+      <figure class="demo" style="margin:0">
+        <img src="media/prooflayer-demo.gif" width="1086" height="688" loading="lazy" alt="Terminal recording: decisions allowed, held and denied, evidence from CI and GitHub, the receipt verified offline, a tampered bundle failing, and a rollback refused.">
+        <figcaption>Recorded from <code>python scripts/demo_walkthrough.py</code>. In this offline demo the script supplies the CI and GitHub results; the real agent test above read them from GitHub.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h3>Where it stands.</h3>
+      <div class="honest">
+        <div>
+          <h4>Works today</h4>
+          <ul>
+            <li>Contracts, allow, deny and approval decisions, prices per tool</li>
+            <li>Evidence read from GitHub and CI, signed Ed25519 receipts</li>
+            <li>Offline verifier and a witness that catches deleted history</li>
+            <li>About 2,600 automated tests; one end-to-end run with a real agent</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Not yet</h4>
+          <ul>
+            <li>Used by a real team</li>
+            <li>Per-user roles (one admin token today)</li>
+            <li>Production hosting; never point it at a production repository</li>
+            <li>Alignment with an emerging standard for signed agent receipts</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h3>Try it in two minutes.</h3>
+      <pre><code>git clone https://github.com/qtaebahz-creator/prooflayer
+cd prooflayer
+python -m pip install -e .            <span class="c"># Python 3.11+</span>
+python scripts/demo_walkthrough.py</code></pre>
+      <p class="intro" style="margin-bottom:0">If your team lets coding agents open pull requests or touch real systems, I'd like to hear how you track what they did. <a href="https://github.com/qtaebahz-creator/prooflayer/issues">Open an issue</a> or comment on the <a href="https://dev.to/qutaibaazqiba">write-up</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Built by <strong>Qutaiba Qasem Azqiba</strong></span>
+    <span>Apache-2.0 · <a href="https://github.com/qtaebahz-creator/prooflayer">Source on GitHub</a></span>
+  </div>
+</footer>
+</body>
+</html>
