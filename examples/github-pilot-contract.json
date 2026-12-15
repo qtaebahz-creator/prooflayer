@@ -44,7 +44,7 @@
     {
       "id": "ci_tests_passed",
       "type": "deterministic",
-      "description": "All GitHub check runs on the pull request head complete successfully.",
+      "description": "CI on the pull request head completes successfully: GitHub check runs, or GitHub Actions workflow runs when check runs cannot be read.",
       "check": "ci.tests_passed",
       "required": true,
       "evidenceFrom": ["ci"]

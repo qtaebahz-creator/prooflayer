@@ -182,6 +182,45 @@ def cmd_run(args: argparse.Namespace) -> None:
     )
 
 
+def cmd_ui(_args: argparse.Namespace) -> None:
+    """Open the Control Center on the existing sandbox data, without any GitHub access."""
+    import subprocess
+    import webbrowser
+
+    p, settings, secret = require_setup()
+    os.environ.update({
+        # View-only: a placeholder that GitHub will reject, so nothing can reach GitHub.
+        "GITHUB_TOKEN": "view-only-no-github-access",
+        "PROOFLAYER_UI_ADMIN_TOKEN": secret["adminToken"],
+        "PROOFLAYER_HMAC_SECRET": secret["hmacSecret"],
+        "PROOFLAYER_RECEIPT_PRIVATE_KEY_PATH": str(p["receiptKey"]),
+        "PROOFLAYER_PUBLIC_KEYRING_PATH": str(p["keyring"]),
+        "PROOFLAYER_TRUST_DOMAIN": TRUST_DOMAIN,
+        "PROOFLAYER_WITNESS_DIR": str(p["witnessDir"]),
+        "PROOFLAYER_WITNESS_PRIVATE_KEY_PATH": str(p["witnessKey"]),
+        "PROOFLAYER_WITNESS_PUBLIC_KEY_PATH": str(p["witnessPub"]),
+    })
+    try:
+        copied = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", "$input | Set-Clipboard"],
+            input=secret["adminToken"], text=True, capture_output=True,
+        ).returncode == 0
+    except OSError:
+        copied = False
+    print("View-only mode: GitHub is not reachable from this session.")
+    if copied:
+        print("The Control Center login token is in your clipboard: paste it on the login page (Ctrl+V).")
+    else:
+        print("Copy the login token from:", p["secrets"], "(field adminToken)")
+    print("Opening http://127.0.0.1:8080/ui  -  press Ctrl+C here to stop.\n")
+    threading_timer = __import__("threading").Timer(2.0, lambda: webbrowser.open("http://127.0.0.1:8080/ui"))
+    threading_timer.daemon = True
+    threading_timer.start()
+    from prooflayer.pilot import run_github_pilot
+
+    run_github_pilot(database_path=str(p["database"]), backup_directory=str(p["backups"]))
+
+
 def api(method: str, path: str, token: str, body: dict[str, Any] | None = None) -> Any:
     data = None if body is None else json.dumps(body).encode("utf-8")
     request = urllib.request.Request(
@@ -329,6 +368,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("status", help="show contract status")
     sub.add_parser("approve", help="approve the action the agent is waiting for")
     sub.add_parser("events", help="show the signed ledger as a timeline")
+    sub.add_parser("ui", help="open the Control Center on the sandbox data (view-only, no GitHub access)")
     close = sub.add_parser("close", help="collect GitHub evidence, fulfil, export and verify offline")
     close.add_argument("--pr", type=int, required=True, help="pull request number")
     args = parser.parse_args(argv)
@@ -339,6 +379,7 @@ def main(argv: list[str] | None = None) -> None:
         "status": cmd_status,
         "approve": cmd_approve,
         "events": cmd_events,
+        "ui": cmd_ui,
         "close": cmd_close,
     }[args.command](args)
 
